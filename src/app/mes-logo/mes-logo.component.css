@@ -1,0 +1,48 @@
+.logo {
+  display: flex; /* Flexbox for horizontal alignment */
+  
+  gap: 5px; /* Space between the gear and text */
+  position: relative;
+}
+
+.gear {
+  font-size: 40px;
+  color: rgba(54, 143, 215, 0.551);
+}
+
+.text {
+  display: flex;
+  flex-direction: column; /* Stack elements vertically */
+  align-items: center;
+  text-align: center; 
+  
+}
+
+.mes {
+  font-size: 26px;
+  font-weight: bold;
+  font-family: 'Times New Roman', Times, serif;
+  color: rgb(36, 120, 188);
+  margin-bottom: 2px;
+  position: absolute;
+  top: 55%; /* Position in the center vertically */
+  left: 55%; /* Position in the center horizontally */
+  transform: translate(-50%, -50%); /* Adjust to truly center the text */
+}
+
+.mes .e {
+  background-color: rgb(36, 120, 188);
+  color: white;
+  padding: 0px 2px;
+  border-radius: 3px;
+}
+
+.services {
+  font-size: 10px;
+  font-weight:500;
+  color: rgb(62, 62, 62);
+  margin-left: 15px;
+  position: relative;
+  top: 76%;
+  
+}

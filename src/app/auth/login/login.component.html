@@ -1,0 +1,54 @@
+<div class="d-flex justify-content-center align-items-center vh-100" style="background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.1)), url('app/assets/b.jpg'); background-size: cover; background-position: center;">
+  <div class="card shadow p-4" style="width: 400px; ">
+    <div class="text-center mb-4">
+      <img src="app/assets/mes.png" width="100" alt="MES Logo">
+    </div>
+    <h5 class="text-center">Se connecter </h5>
+
+    <!-- Login Form -->
+    <form (ngSubmit)="onSubmit()">
+      <!-- Email Input -->
+      <div class="mb-3">
+        <label for="email" class="form-label">E-mail identification</label>
+        <input
+          type="email"
+          id="email"
+          class="form-control"
+          [(ngModel)]="username"
+          name="username"
+          required
+          placeholder="Entrez votre e-mail"
+        />
+      </div>
+
+      <!-- Password Input -->
+      <div class="mb-3">
+        <label for="password" class="form-label">Mot de passe</label>
+        <input
+          type="password"
+          id="password"
+          class="form-control"
+          [(ngModel)]="password"
+          name="password"
+          required
+          placeholder="Entrez votre mot de passe"
+        />
+      </div>
+
+      <!-- Submit Button -->
+      <button type="submit" class="btn btn-primary w-100">Se connecter</button>
+
+      <!-- Forgot Password Link -->
+      <div class="text-center mt-2">
+        <a href="#" (click)="forgotPassword()">Mot de passe oublié ?</a>
+      </div>
+
+      <hr />
+
+      <!-- Create Account Button -->
+      <div class="text-center">
+        <button class="btn  w-100 " style="background-color: rgb(32, 59, 90) ; color: white;" (click)="createAccount()">Créer un nouveau compte</button>
+      </div>
+    </form>
+  </div>
+</div>

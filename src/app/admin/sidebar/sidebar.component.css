@@ -1,0 +1,82 @@
+.sidebar {
+  position: absolute; /* Keeps it fixed on the left */
+  top: 71px;
+  left: 0;
+  max-width: 250px;
+  height: calc(100vh - 67px);
+  background-color: #fff;
+  z-index: 100;
+  padding: 0;
+  box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.1);
+  transition: width 0.3s ease-in-out, transform 0.3s ease-in-out; /* Smooth transition */
+}
+
+/* Regular sidebar links */
+.sidebar .nav-link {
+  color: #333;
+  padding: 0.8rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: background-color 0.2s ease-in-out;
+}
+
+.sidebar .nav-link:hover {
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+.sidebar .nav-link.active {
+  color: #0d6efd;
+  background-color: rgba(13, 110, 253, 0.1);
+}
+
+.sidebar i {
+  font-size: 1.2rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .sidebar {
+    width: 60px; /* Collapse the sidebar to a smaller width */
+  }
+
+  .sidebar .nav-link {
+    justify-content: center; /* Center the icons when collapsed */
+    padding: 0.8rem 0.5rem; /* Reduce padding */
+  }
+
+  .sidebar .nav-link span {
+    display: none; /* Hide the text when collapsed */
+  }
+
+  .sidebar i {
+    font-size: 1.5rem; /* Increase icon size for better visibility */
+  }
+  .menu{
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .sidebar {
+    width: 100%; /* Make the sidebar full width on very small screens */
+    height: auto; /* Adjust height to fit content */
+    position: relative; /* Change to relative positioning */
+    top: 0;
+    box-shadow: none; /* Remove shadow */
+  }
+
+  .sidebar .nav-link {
+    justify-content: flex-start; /* Align items to the start */
+    padding: 0.8rem 1rem; /* Restore padding */
+  }
+
+  .sidebar .nav-link span {
+    display: inline; /* Show the text again */
+  }
+
+  .sidebar i {
+    font-size: 1.2rem; /* Restore icon size */
+  }
+  
+}

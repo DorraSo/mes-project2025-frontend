@@ -1,0 +1,103 @@
+<div class="container mt-4">
+  
+  <h2 class="page-title text-center mb-4">Liste des Utilisateurs</h2>
+
+  <!-- Button to open the form for adding a user -->
+  <button class="btn btn-primary mb-3" (click)="openForm()">
+    <i class="bi bi-person-plus-fill"></i> Ajouter
+  </button>
+
+  <!-- Display loading state -->
+  <div *ngIf="isLoading" class="alert alert-info">Chargement en cours...</div>
+
+  <!-- Display error message -->
+  <div *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
+
+  <div class="table-responsive">
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          
+          <th>Nom d'utilisateur</th>
+          <th>Mot de passe</th>
+          <th>
+            Rôle
+            <div class="dropdown d-inline">
+              <button class="btn btn-link dropdown-toggle p-0" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="bi bi-filter"></i>
+              </button>
+              <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                <li><a class="dropdown-item"  (click)="selectedRole = ''; filterUsersByRole()">Tous</a></li>
+                <li><a class="dropdown-item"  (click)="selectedRole = 'Manager'; filterUsersByRole()">Manager</a></li>
+                <li><a class="dropdown-item"  (click)="selectedRole = 'Opérateur de production'; filterUsersByRole()">Opérateur de production</a></li>
+                <li><a class="dropdown-item"  (click)="selectedRole = 'Chef de production'; filterUsersByRole()">Chef de production</a></li>
+              </ul>
+            </div>
+          </th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let user of filteredUsers">
+          <td>{{ user.username }}</td>
+          <td>{{ user.password }}</td>
+          <td>{{ user.role }}</td>
+          <td>
+            <button class="btn btn-warning btn-sm me-2" (click)="openForm(user)">
+              <i class="bi bi-pencil-square"></i> Modifier
+            </button>
+            <button class="btn btn-danger btn-sm" (click)="deleteUser(user.id)">
+              <i class="bi bi-trash"></i> Supprimer
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+<!-- Form for adding/updating a user -->
+<div *ngIf="isFormVisible" class="modal fade show d-block" tabindex="-1" style="background: rgba(0, 0, 0, 0.5);">
+  <div class="modal-dialog modal-dialog-centered"> <!-- Center the modal -->
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="bi bi-person-fill"></i> {{ isEditing ? 'Modifier Utilisateur' : 'Ajouter Utilisateur' }}
+        </h5>
+        <button type="button" class="btn-close" (click)="closeForm()"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label for="username" class="form-label"><i class="bi bi-person"></i> Nom d'utilisateur</label>
+          <input type="text" id="username" class="form-control" [(ngModel)]="currentUser.username" placeholder="Entrez le nom d'utilisateur">
+        </div>
+        <div class="mb-3">
+          <label for="password" class="form-label"><i class="bi bi-lock"></i> Mot de passe</label>
+          <input type="password" id="password" class="form-control" [(ngModel)]="currentUser.password" placeholder="Entrez le mot de passe">
+        </div>
+        <div class="mb-3">
+          <label for="role" class="form-label"><i class="bi bi-person-badge"></i> Rôle</label>
+          <select id="role" class="form-select" [(ngModel)]="currentUser.role" >
+            <option value="Manager">Manager</option>
+            <option value="Utilisateur">Utilisateur</option>
+            <option value="Opérateur de production">Opérateur de production</option>
+            <option value="Chef de production">Chef de production</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer d-flex justify-content-between">
+      
+        <button type="button" class="btn btn-primary" (click)="saveUser()">
+          <i class="bi bi-save"></i> {{ isEditing ? 'Mettre à jour' : 'Ajouter' }}
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="closeForm()">
+          <i class="bi bi-x-circle"></i> Annuler
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+  <!-- Modal backdrop when form is open -->
+  <div *ngIf="isFormVisible" class="modal-backdrop fade show"></div>
+</div>

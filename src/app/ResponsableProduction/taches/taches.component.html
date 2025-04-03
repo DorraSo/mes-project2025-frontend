@@ -1,0 +1,111 @@
+<div class="container mt-4">
+  <h3 class="text" style="color:#065bb6;">Planning
+    <i class="bi bi-calendar-check" style="font-size: 30px;"></i>
+  </h3>
+
+  <!-- View Controls -->
+  <div class="calendar-controls">
+    <button class="btn btn-outline-primary" (click)="setViewType('month')">Mois</button>
+    <button class="btn btn-outline-primary" (click)="setViewType('week')">Semaine</button>
+    <button class="btn btn-outline-primary" (click)="setViewType('day')">Jour</button>
+  </div>
+
+  <!-- Navigation Controls -->
+  <div class="calendar-controls">
+    <!-- Previous Button with Enhanced Icon -->
+    <button class="btn-icon" (click)="changeDate(-1)">
+      <i class="bi bi-arrow-left-circle"></i>
+    </button>
+  
+    <!-- Current Date Display -->
+    <span class="current-date">
+      {{ currentDate | date: (viewType === 'month' ? 'MMMM yyyy' : (viewType === 'week' ? 'w: yyyy' : 'fullDate')) }}
+    </span>
+  
+    <!-- Next Button with Enhanced Icon -->
+    <button class="btn-icon" (click)="changeDate(1)">
+      <i class="bi bi-arrow-right-circle"></i>
+    </button>
+  </div>
+
+  <!-- Unified Table -->
+  <div class="table-responsive-wrapper">
+    <table class="table table">
+      <thead>
+        <tr>
+          <th style="background-color: white;border-top: none; border-left: none;"></th>
+
+          <!-- Month View Headers -->
+          <ng-container *ngIf="viewType === 'month'">
+            <th colspan="7" *ngFor="let weekNumber of getWeekNumbers()" class="text-center">
+              <div *ngIf="weekNumber > 0">Semaine {{ weekNumber }}</div>
+              <div *ngIf="weekNumber === 0">--</div>
+            </th>
+          </ng-container>
+
+          <!-- Week View Headers -->
+          <ng-container *ngIf="viewType === 'week'">
+            <th *ngFor="let date of displayedDates" class="text-center">{{ date | date: 'EEE, MMM d' }}</th>
+          </ng-container>
+
+          <!-- Day View Headers -->
+          <ng-container *ngIf="viewType === 'day'">
+            <th *ngFor="let hour of hours" class="text-center">{{ hour }}</th>
+          </ng-container>
+        </tr>
+
+        <!-- Month View Day Headers -->
+        <tr *ngIf="viewType === 'month'">
+          <th class="text-center split-header"></th>
+          <ng-container *ngFor="let week of displayedDates2">
+            <ng-container *ngFor="let dayObj of week">
+              <th class="text-center" [ngClass]="{'current-day': dayObj.day?.toDateString() === currentDate.toDateString()}">
+                <div *ngIf="dayObj.day">{{ dayObj.day | date: 'd' }}</div>
+                <div *ngIf="!dayObj.day">-</div>
+              </th>
+            </ng-container>
+          </ng-container>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let user of users">
+          <td class="fixed-column">{{ user.username }}</td>
+
+          <!-- Month View Content -->
+          <ng-container *ngIf="viewType === 'month'">
+            <ng-container *ngFor="let week of displayedDates2">
+              <ng-container *ngFor="let dayObj of week">
+                <td class="text-center"></td>
+              </ng-container>
+            </ng-container>
+          </ng-container>
+
+          <!-- Week View Content -->
+          <ng-container *ngIf="viewType === 'week'">
+            <td *ngFor="let date of displayedDates" class="text-center"></td>
+          </ng-container>
+
+          <!-- Day View Content -->
+          <ng-container *ngIf="viewType === 'day'">
+            <td *ngFor="let hour of hours" class="text-center drop-zone"
+                (dragover)="onDragOver($event)" 
+                (drop)="user.id !== undefined && onDrop($event, user.id!, currentDate, hour)">
+              
+              <!-- Task Cell -->
+              <div *ngIf="getTask(user.id, currentDate, hour) as task"
+                   draggable="true"
+                   (dragstart)="onDragStart($event, task)"
+                   [style.background-color]="task.color"
+                   class="task-cell">
+                {{ task.taskName }}
+              </div>
+            </td>
+          </ng-container>
+          
+          
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

@@ -1,0 +1,23 @@
+<div class="user-list-container">
+  <h2>User List</h2>
+  <table mat-table [dataSource]="users">
+    <ng-container matColumnDef="username">
+      <th mat-header-cell *matHeaderCellDef>Username</th>
+      <td mat-cell *matCellDef="let user">{{ user.username }}</td>
+    </ng-container>
+    <ng-container matColumnDef="role">
+      <th mat-header-cell *matHeaderCellDef>Role</th>
+      <td mat-cell *matCellDef="let user">{{ user.role }}</td>
+    </ng-container>
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef>Actions</th>
+      <td mat-cell *matCellDef="let user">
+        <button mat-icon-button color="warn" (click)="deleteUser(user.id)">
+          <mat-icon>delete</mat-icon> <!-- Use <mat-icon> here -->
+        </button>
+      </td>
+    </ng-container>
+    <tr mat-header-row *matHeaderRowDef="['username', 'role', 'actions']"></tr>
+    <tr mat-row *matRowDef="let row; columns: ['username', 'role', 'actions']"></tr>
+  </table>
+</div>

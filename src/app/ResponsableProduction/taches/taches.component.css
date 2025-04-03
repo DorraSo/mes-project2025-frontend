@@ -1,0 +1,196 @@
+/* General Styles */
+.container {
+  max-width: 100%;
+  padding: 15px;
+}
+
+h3 {
+  font-size: 2rem;
+  color: #065bb6;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Table Styling */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: #fff;
+}
+
+.table th,
+.table td {
+  text-align: center;
+  border: 1px solid #dee2e6;
+  padding: 10px;
+}
+
+.table th {
+  background-color: #f8f9fa;
+  color: #495057;
+  font-weight: 600;
+  min-width: 100px;
+}
+
+.table tbody tr:hover {
+  background-color: #f1f3f5;
+  cursor: pointer;
+}
+
+/* Highlight Current Day */
+.current-day {
+  background-color: #ffc107 !important;
+  color: #212529;
+  font-weight: bold;
+}
+
+/* Calendar Controls */
+.calendar-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 15px;
+}
+
+/* Buttons */
+.btn {
+  font-size: 1rem;
+}
+
+.btn-outline-primary {
+  background-color: #f2f4f6;
+  color: #065bb6;
+  border-color: #065bb6;
+  transition: 0.3s ease-in-out;
+}
+
+.btn-outline-primary:hover {
+  background-color: #065bb6;
+  color: white;
+}
+
+/* Navigation Buttons */
+.btn-icon {
+  background-color: transparent;
+  border: none;
+  font-size: 2rem;
+  color: #007bff;
+  cursor: pointer;
+  transition: transform 0.3s ease, color 0.3s ease;
+}
+
+.btn-icon:hover {
+  color: #0056b3;
+  transform: scale(1.2);
+}
+
+/* Current Date Display */
+.current-date {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #212529;
+}
+
+/* Responsive Table Wrapper */
+.table-responsive-wrapper {
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: 500px;
+  border: 1px solid #dee2e6;
+  margin: 10px 0;
+}
+
+/* Fixed Users Column */
+.fixed-column {
+  background: #dbdcdd;  
+  min-width: 200px;
+  position: sticky;
+  left:0;
+  z-index: 2;
+  border: 1px solid #aaabab;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  h3 {
+    font-size: 1.5rem;
+  }
+
+  .table th,
+  .table td {
+    padding: 8px;
+    font-size: 0.8rem;
+  }
+
+  .btn {
+    font-size: 0.9rem;
+    padding: 5px 10px;
+  }
+}
+
+.split-header {
+  position: relative;
+  background: linear-gradient(to bottom left, transparent 49.5%, #000 50%, transparent 50.5%);
+  text-align: center;
+  vertical-align: middle;
+  font-weight: bold;
+  color: #333;
+  min-width: 200px;
+  position: sticky;
+  left:0;
+  z-index: 2;
+}
+.split-header::before {
+  content: "Opérateur";
+  position: absolute;
+  bottom:  5px;
+  left: 5px;
+  font-size: 0.8rem;
+  font-weight: bold;
+  color: #495057;
+}
+
+.split-header::after {
+  content: "Jour";
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  font-size: 0.8rem;
+  font-weight: bold;
+  color: #495057;
+}
+
+.task-cell {
+  padding: 5px;
+  color: #fff;
+  font-weight: bold;
+  font-size: 12px;
+  border-radius: 4px;
+  text-align: center;
+}
+
+.task-cell {
+  padding: 10px;
+  border-radius: 4px;
+  color: white;
+  font-weight: bold;
+  cursor: grab;
+}
+
+.task-cell:active {
+  cursor: grabbing;
+}
+
+.drop-zone {
+  border: 2px dashed #ccc;
+  height: 50px;
+  border-radius: 4px;
+  transition: background-color 0.2s ease;
+}
+
+.drop-zone:hover {
+  background-color: #f0f8ff; /* Highlight during drag-over */
+}

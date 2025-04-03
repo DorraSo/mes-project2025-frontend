@@ -1,0 +1,41 @@
+<div class="container mt-4">
+    <h2 style="color:#065bb6;margin-bottom: 50px;">Réclamations 
+        <i class="bi-exclamation-circle"></i>
+    </h2>
+    
+    <table class="table table-bordered table-striped">
+      <thead class="table-light">
+        <tr>
+          <th>ID</th>
+          <th>Description</th>
+          <th>Type</th>
+          <th>Priorité</th>
+          <th>Statut</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let reclamation of reclamations">
+          <td>{{ reclamation.id }}</td>
+          <td>{{ reclamation.description }}</td>
+          <td>{{ reclamation.type }}</td>
+          <td>
+            <span class="badge" [ngClass]="{'bg-danger': reclamation.priorite, 'bg-success': !reclamation.priorite}">
+              {{ reclamation.priorite ? 'Haute' : 'Normale' }}
+            </span>
+          </td>
+          
+          <td>
+            <span class="badge" [ngClass]="{
+              'bg-warning': reclamation.statut === 'En attente',
+              'bg-primary': reclamation.statut === 'En cours',
+              'bg-success': reclamation.statut === 'Traitée',
+              'bg-danger': reclamation.statut === 'Rejetée'
+            }">
+              {{ reclamation.statut }}
+            </span>
+            <i class="bi-pencil-square ms-2" style="cursor: pointer; color: #065bb6;"></i>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+</div>

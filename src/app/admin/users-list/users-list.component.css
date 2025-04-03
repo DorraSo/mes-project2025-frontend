@@ -1,0 +1,101 @@
+/* Overlay to dim background */
+.user-form-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 999;
+}
+
+/* Floating form with a moderate size */
+.user-form {
+  background: white;
+  padding: 25px;
+  box-shadow: 0px 6px 15px rgba(0, 0, 0, 0.3);
+  z-index: 1000;
+  width: 500px; /* Reduced from 600px */
+  max-width: 90%;
+  border-radius: 10px;
+  overflow: hidden; /* To avoid content overflow on smaller screens */
+}
+
+/* Heading */
+.user-form h3 {
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+/* Form controls */
+.user-form .form-control {
+  margin-bottom: 12px;
+  font-size: 1rem;
+  padding: 8px;
+  width: 100%; /* Ensures full-width input fields */
+}
+
+/* Labels */
+.user-form label {
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+
+/* Button Group */
+.user-form .button-group {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+}
+
+/* Buttons */
+.user-form .btn {
+  padding: 10px 18px;
+  font-size: 1rem;
+  width: 48%; /* Ensures buttons are not too wide on smaller screens */
+}
+
+/* Media Queries for responsiveness */
+@media (max-width: 768px) {
+  .user-form {
+    width: 90%; /* Makes the form take up 90% of the screen width on smaller devices */
+    padding: 20px;
+  }
+
+  .user-form .btn {
+    width: 100%; /* Buttons will take full width on small screens */
+    margin-top: 10px;
+  }
+
+  .user-form .form-control {
+    font-size: 0.9rem; /* Slightly smaller font size for smaller screens */
+  }
+
+  .user-form h3 {
+    font-size: 1.2rem; /* Smaller heading size */
+  }
+}
+
+@media (max-width: 480px) {
+  .user-form {
+    width: 95%; /* Even narrower form on very small screens */
+    padding: 15px;
+  }
+
+  .user-form .btn {
+    width: 100%;
+    padding: 12px; /* Bigger padding for ease of click on mobile */
+  }
+
+  .user-form .form-control {
+    font-size: 0.85rem; /* Reduce input field font size even further */
+  }
+}
+
+.table-striped{
+  margin-bottom: 150px;
+}

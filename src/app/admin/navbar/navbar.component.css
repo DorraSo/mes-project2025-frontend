@@ -1,0 +1,25 @@
+.navbar {
+  box-shadow: 0 2px 4px rgba(0,0,0,.1);
+}
+
+.input-group {
+  max-width: 300px;
+}
+
+.nav-link img {
+  margin-right: 8px;
+}
+.notification-bell {
+  font-size: 1.5rem; /* Adjust the size of the bell icon */
+  cursor: pointer; /* Change cursor to pointer for interactivity */
+  color: #333; /* Default color for the bell */
+  transition: color 0.3s ease; /* Add a hover effect */
+  padding: 2px 5px;
+}
+
+.notification-bell:hover {
+  color: #0d6efd; /* Change color on hover */
+  background-color: rgba(190, 213, 246, 0.846);
+  border-radius: 50%;
+  
+}
