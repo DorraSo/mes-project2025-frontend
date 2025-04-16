@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-
+ 
 export interface Reclamation {
   id: number;
   description: string;
   type: string;
-  priorite: boolean;
+  prioriteDemande: boolean;
   statut: string;
 }
 
@@ -14,7 +14,7 @@ export interface Reclamation {
   providedIn: 'root'
 })
 export class ReclamationService {
-  private apiUrl = 'http://localhost:8081/mes/reclamations'; // Update with your backend URL
+  private apiUrl = 'http://localhost:8081/api/reclamations'; 
 
   constructor(private http: HttpClient) {}
 
@@ -23,8 +23,8 @@ export class ReclamationService {
     return this.http.get<Reclamation[]>(this.apiUrl);
   }
 
-  // Update the statut of a reclamation
-  updateStatut(id: number, statut: string): Observable<Reclamation> {
-    return this.http.patch<Reclamation>(`${this.apiUrl}/${id}`, { statut });
+  // Update a reclamation
+  updateReclamation(reclamation: Reclamation): Observable<Reclamation> {
+    return this.http.put<Reclamation>(`${this.apiUrl}/${reclamation.id}`, reclamation);
   }
 }

@@ -1,10 +1,12 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 export interface User {
   id?: number;
-  username: string;
+  nom:string;
+  prenom:string;
+  email: string;
   password: string;  // Password should not be retrieved in responses
   role: string;
 }
@@ -13,31 +15,23 @@ export interface User {
   providedIn: 'root'
 })
 export class UserService {
-  private apiUrl = 'http://localhost:8081/mes/api';
+  private apiUrl = 'http://localhost:8081/api';
 
   constructor(private http: HttpClient) { }
 
-  private getHeaders(): HttpHeaders {
-    return new HttpHeaders({
-      'Content-Type': 'application/json'
-    });
-  }
-
   getUsers(): Observable<User[]> {
-    return this.http.get<User[]>(`${this.apiUrl}/users`, { 
-      headers: this.getHeaders() 
-    });
+    return this.http.get<User[]>(`${this.apiUrl}/users`);
   }
 
   createUser(user: User): Observable<User> {
-    return this.http.post<User>(`${this.apiUrl}/users`, user, { headers: this.getHeaders() });
+    return this.http.post<User>(`${this.apiUrl}/users`, user);
   }
 
   updateUser(id: number, user: User): Observable<User> {
-    return this.http.put<User>(`${this.apiUrl}/users/${id}`, user, { headers: this.getHeaders() });
+    return this.http.put<User>(`${this.apiUrl}/users/${id}`, user);
   }
 
   deleteUser(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/users/${id}`, { headers: this.getHeaders() });
+    return this.http.delete<void>(`${this.apiUrl}/users/${id}`);
   }
 }

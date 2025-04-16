@@ -1,9 +1,9 @@
 <div class="d-flex justify-content-center align-items-center vh-100" style="background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.1)), url('app/assets/b.jpg'); background-size: cover; background-position: center;">
-  <div class="card shadow p-4" style="width: 400px; ">
+  <div class="card shadow p-4" style="width: 400px;">
     <div class="text-center mb-4">
       <img src="app/assets/mes.png" width="100" alt="MES Logo">
     </div>
-    <h5 class="text-center">Se connecter </h5>
+    <h5 class="text-center">Se connecter</h5>
 
     <!-- Login Form -->
     <form (ngSubmit)="onSubmit()">
@@ -14,8 +14,8 @@
           type="email"
           id="email"
           class="form-control"
-          [(ngModel)]="username"
-          name="username"
+          [(ngModel)]="email"
+          name="email"
           required
           placeholder="Entrez votre e-mail"
         />
@@ -47,7 +47,7 @@
 
       <!-- Create Account Button -->
       <div class="text-center">
-        <button class="btn  w-100 " style="background-color: rgb(32, 59, 90) ; color: white;" (click)="createAccount()">Créer un nouveau compte</button>
+        <button class="btn w-100" style="background-color: rgb(32, 59, 90); color: white;" (click)="createAccount()">Créer un nouveau compte</button>
       </div>
     </form>
   </div>

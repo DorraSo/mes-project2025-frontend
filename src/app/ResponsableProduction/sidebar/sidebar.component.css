@@ -1,82 +1,141 @@
 .sidebar {
-    position: absolute; /* Keeps it fixed on the left */
+    position: fixed;
     top: 71px;
     left: 0;
-    max-width: 250px;
-    height: calc(100vh - 67px);
-    background-color: #fff;
+    width: 250px;
+    height: calc(100vh - 71px);
+    background: #2f343a;
     z-index: 100;
-    padding: 0;
-    box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.1);
-    transition: width 0.3s ease-in-out, transform 0.3s ease-in-out; /* Smooth transition */
-  }
-  
-  /* Regular sidebar links */
-  .sidebar .nav-link {
-    color: #333;
+    padding: 1.5rem 0;
+    box-shadow: 2px 0 15px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sidebar-header {
+    padding: 0 1.5rem 1.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    margin-bottom: 1rem;
+}
+
+.menu {
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 1.1rem;
+    font-weight: 500;
+    margin: 0;
+    letter-spacing: 0.3px;
+}
+
+.nav-item {
+    margin: 0.35rem 0;
+    padding: 0 1rem;
+}
+
+.nav-link {
+    color: rgba(255, 255, 255, 0.7);
     padding: 0.8rem 1rem;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    transition: background-color 0.2s ease-in-out;
-  }
-  
-  .sidebar .nav-link:hover {
-    background-color: rgba(0, 0, 0, 0.05);
-  }
-  
-  .sidebar .nav-link.active {
-    color: #0d6efd;
-    background-color: rgba(13, 110, 253, 0.1);
-  }
-  
-  .sidebar i {
-    font-size: 1.2rem;
-  }
-  
-  /* Responsive adjustments */
-  @media (max-width: 768px) {
+    border-radius: 12px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    font-weight: 500;
+    position: relative;
+    overflow: hidden;
+}
+
+.nav-link:hover {
+    color: rgba(255, 255, 255, 0.95);
+    background: rgba(255, 255, 255, 0.08);
+    transform: translateX(4px);
+}
+
+.nav-link.active {
+    color: #ffffff;
+    background: rgba(59, 130, 246, 0.9);
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);
+}
+
+.nav-link.active:hover {
+    transform: translateX(4px) scale(1.02);
+}
+
+.nav-link i {
+    font-size: 1.25rem;
+    margin-right: 0.8rem;
+    transition: all 0.3s ease;
+    opacity: 0.9;
+}
+
+.nav-link:hover i {
+    transform: scale(1.1);
+    opacity: 1;
+}
+
+.nav-link span {
+    font-size: 0.95rem;
+    position: relative;
+}
+
+/* Ripple effect */
+.nav-link::after {
+    content: '';
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    background: rgba(255, 255, 255, 0.5);
+    opacity: 0;
+    border-radius: 100%;
+    transform: scale(1);
+    transition: 0.6s;
+}
+
+.nav-link:active::after {
+    padding: 0;
+    margin: 0;
+    opacity: 1;
+    transition: 0s;
+    transform: scale(20);
+}
+
+/* Responsive styles */
+@media (max-width: 768px) {
     .sidebar {
-      width: 60px; /* Collapse the sidebar to a smaller width */
+        width: 230px;
+        padding: 1.25rem 0;
     }
-  
-    .sidebar .nav-link {
-      justify-content: center; /* Center the icons when collapsed */
-      padding: 0.8rem 0.5rem; /* Reduce padding */
+
+    .nav-link {
+        padding: 0.7rem 0.9rem;
     }
-  
-    .sidebar .nav-link span {
-      display: none; /* Hide the text when collapsed */
+
+    .nav-link i {
+        font-size: 1.2rem;
+        margin-right: 0.7rem;
     }
-  
-    .sidebar i {
-      font-size: 1.5rem; /* Increase icon size for better visibility */
+
+    .nav-link span {
+        font-size: 0.9rem;
     }
-    .menu{
-      display: none;
-    }
-  }
-  
-  @media (max-width: 480px) {
+}
+
+@media (max-width: 576px) {
     .sidebar {
-      width: 100%; /* Make the sidebar full width on very small screens */
-      height: auto; /* Adjust height to fit content */
-      position: relative; /* Change to relative positioning */
-      top: 0;
-      box-shadow: none; /* Remove shadow */
+        width: 220px;
+        padding: 1rem 0;
     }
-  
-    .sidebar .nav-link {
-      justify-content: flex-start; /* Align items to the start */
-      padding: 0.8rem 1rem; /* Restore padding */
+
+    .sidebar-header {
+        padding: 0 1.25rem 1.25rem;
+        margin-bottom: 0.75rem;
     }
-  
-    .sidebar .nav-link span {
-      display: inline; /* Show the text again */
+
+    .menu {
+        font-size: 1rem;
     }
-  
-    .sidebar i {
-      font-size: 1.2rem; /* Restore icon size */
+
+    .nav-item {
+        margin: 0.25rem 0;
     }
-    
-  }
+
+    .nav-link {
+        padding: 0.65rem 0.85rem;
+        border-radius: 10px;
+    }
+}

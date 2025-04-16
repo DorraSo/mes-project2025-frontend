@@ -1,86 +1,76 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { tap } from 'rxjs/operators';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Observable, map } from 'rxjs';
+
+export interface User {
+  id?: number;
+  email: string;
+  password?: string;
+  nom?: string;
+  prenom?: string;
+  role?: string;
+}
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
-  private apiUrl = 'http://localhost:8081/mes/api';
+  private apiUrl = 'http://localhost:8081';
+  private readonly USER_KEY = 'currentUser';
 
   constructor(private http: HttpClient) {}
 
-  login(username: string, password: string) {
-    return this.http.post<any>(`${this.apiUrl}/auth/login`, { username, password })
-      .pipe(
-        tap(response => {
-          console.log('Login response:', response);
-          
-          // Store the entire response if it contains roles or other user info
-          if (response.token) {
-            localStorage.setItem('token', response.token);
-            
-            // Try to decode and log the token info
-            try {
-              const tokenParts = response.token.split('.');
-              const payload = JSON.parse(atob(tokenParts[1]));
-              console.log('Login token payload:', {
-                subject: payload.sub,
-                roles: payload.roles || payload.authorities || 'no roles',
-                expiration: payload.exp ? new Date(payload.exp * 1000).toISOString() : 'no expiration'
-              });
-            } catch (e) {
-              console.error('Error decoding login token:', e);
-            }
-          }
-          
-          // Store any additional user info if present
-          if (response.roles || response.authorities) {
-            localStorage.setItem('userRoles', JSON.stringify(response.roles || response.authorities));
-          }
-        })
-      );
+  login(email: string, password: string): Observable<any> {
+    const loginData = {
+      email: email,
+      password: password
+    };
+
+    return this.http.post(`${this.apiUrl}/auth/login`, loginData, {
+      headers: new HttpHeaders({
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+      })
+    }).pipe(
+      map((response: any) => {
+        if (response && response.email) {
+          this.saveUser(response);
+          return { success: true, user: response };
+        }
+        return { success: false, error: 'Invalid email or password' };
+      })
+    );
   }
 
-  getUserRoles(): string[] {
-    const roles = localStorage.getItem('userRoles');
-    return roles ? JSON.parse(roles) : [];
+  saveUser(user: User): void {
+    // Remove password before saving to localStorage
+    const { password, ...userWithoutPassword } = user;
+    localStorage.setItem(this.USER_KEY, JSON.stringify(userWithoutPassword));
   }
 
-  hasRole(role: string): boolean {
-    const roles = this.getUserRoles();
-    return roles.includes(role);
-  }
-
-  getToken(): string | null {
-    const token = localStorage.getItem('token');
-    console.log('Getting token:', {
-      exists: !!token,
-      length: token?.length
-    });
-    return token;
-  }
-
-  isAuthenticated(): boolean {
-    const token = this.getToken();
-    if (!token) return false;
-
-    try {
-      const tokenParts = token.split('.');
-      const payload = JSON.parse(atob(tokenParts[1]));
-      const expiration = payload.exp * 1000; // Convert to milliseconds
-      return Date.now() < expiration;
-    } catch {
-      return false;
-    }
-  }
-
-  logout() {
-    localStorage.removeItem('token');
+  getCurrentUser(): User | null {
+    const userStr = localStorage.getItem(this.USER_KEY);
+    return userStr ? JSON.parse(userStr) : null;
   }
 
   isLoggedIn(): boolean {
-    const token = localStorage.getItem('token');
-    return !!token;
+    return !!this.getCurrentUser();
+  }
+
+  logout(): void {
+    localStorage.removeItem(this.USER_KEY);
+    console.log('User logged out');
+  }
+
+  register(email: string, password: string, nom: string, prenom: string, role: string): Observable<any> {
+    const userData = {
+      email: email,
+      password: password,
+      nom: nom,
+      prenom: prenom,
+      role: role
+    };
+
+    return this.http.post(`${this.apiUrl}/auth/register`, userData);
   }
 }

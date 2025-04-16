@@ -1,0 +1,19 @@
+main {
+    margin-top: 71px;
+    padding-top: 1.5rem;
+    min-height: calc(100vh - 71px);
+    background: #f8f9fa;
+}
+
+@media (max-width: 768px) {
+    main {
+        margin-left: 70px !important;
+    }
+}
+
+@media (max-width: 480px) {
+    main {
+        margin-left: 0 !important;
+        margin-top: 0;
+    }
+}

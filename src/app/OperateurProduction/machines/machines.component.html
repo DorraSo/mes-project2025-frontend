@@ -1,0 +1,99 @@
+<div class="container mt-4">
+  <div class="page-header">
+    <h2>
+      <i class="bi bi-tools me-2"></i>
+      Gestion des Machines
+    </h2>
+    <div class="header-actions">
+      <span class="header-subtitle">Gérez vos machines</span>
+    </div>
+  </div>
+  
+  <!-- Button Section -->
+  <div class="button-section mb-3">
+    <button class="btn btn-primary" (click)="openAddForm()">
+      <i class="bi bi-plus-lg"></i> Ajouter une Machine
+    </button>
+  </div>
+
+  <!-- Table -->
+  <div class="card">
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Type</th>
+              <th>Model</th>
+              <th>Brand</th>
+              <th>Serial Number</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let machine of machines">
+              <td>{{ machine.name }}</td>
+              <td>{{ machine.type }}</td>
+              <td>{{ machine.model }}</td>
+              <td>{{ machine.brand }}</td>
+              <td>{{ machine.serialNumber }}</td>
+              <td>
+                <button class="btn btn-sm btn-primary me-2" (click)="openEditForm(machine)">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button class="btn btn-sm btn-danger" (click)="deleteMachine(machine)">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal" [class.show]="showForm" [style.display]="showForm ? 'block' : 'none'" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">{{ isEditing ? 'Edit' : 'Add' }} Machine</h5>
+        <button type="button" class="btn-close" (click)="closeForm()"></button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="machineForm" (ngSubmit)="onSubmit()">
+          <div class="mb-3">
+            <label class="form-label">Name</label>
+            <input type="text" class="form-control" formControlName="name">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Type</label>
+            <input type="text" class="form-control" formControlName="type">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Model</label>
+            <input type="text" class="form-control" formControlName="model">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Brand</label>
+            <input type="text" class="form-control" formControlName="brand">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Serial Number</label>
+            <input type="text" class="form-control" formControlName="serialNumber" [readonly]="isEditing">
+            <small *ngIf="isEditing" class="form-text text-muted">Serial number cannot be changed</small>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" (click)="closeForm()">Cancel</button>
+            <button type="submit" class="btn btn-primary" [disabled]="!machineForm.valid">
+              {{ isEditing ? 'Update' : 'Create' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showForm"></div>

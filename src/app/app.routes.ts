@@ -6,6 +6,9 @@ import { AccueilComponent } from './admin/accueil/accueil.component';
 import { ResponsableProductionMainComponent } from './ResponsableProduction/responsable-production-main/responsable-production-main.component';
 import { TachesComponent } from './ResponsableProduction/taches/taches.component';
 import { ReclamationComponent } from './ResponsableProduction/reclamation/reclamation.component';
+import { OperateurMainComponent } from './OperateurProduction/operateur-main/operateur-main.component';
+import { MachinesComponent } from './OperateurProduction/machines/machines.component';
+
 
 export const routes: Routes = [
   { path: 'login', component: LoginComponent },
@@ -29,11 +32,21 @@ export const routes: Routes = [
     children:[
       {
         path: 'taches',
-        component :TachesComponent
+        component: TachesComponent
       },
       {
         path: 'reclamation',
-        component :ReclamationComponent
+        component: ReclamationComponent
+      }
+    ]
+  },
+  {
+    path: 'Operateur-production',
+    component: OperateurMainComponent,
+    children:[
+      {
+        path: 'machines',
+        component: MachinesComponent
       }
     ]
   },

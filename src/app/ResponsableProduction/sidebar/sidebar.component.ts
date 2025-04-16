@@ -13,16 +13,12 @@ interface MenuItem {
   standalone: true,
   imports: [CommonModule, RouterModule],
   templateUrl: './sidebar.component.html',
-    
-  
   styleUrls: ['./sidebar.component.css']
 })
 export class SidebarComponent {
   menuItems: MenuItem[] = [
-    { icon: 'bi-house-door', label: 'Accueil', route: '/Responsable-production' },
-    { icon: 'bi-list-check', label: 'Taches', route: '/Responsable-production/taches' },
-    { icon: 'bi-exclamation-circle', label: 'Réclamations', route: '/Responsable-production/reclamation' },
-    { icon: 'bi-gear', label: 'Paramètres', route: '/admin/settings' },
-];
-
+    { icon: 'bi-house', label: 'Accueil', route: '/Responsable-production' },
+    { icon: 'bi-list-task', label: 'Tâches', route: '/Responsable-production/taches' },
+    { icon: 'bi-exclamation-triangle', label: 'Réclamations', route: '/Responsable-production/reclamation' }
+  ];
 }

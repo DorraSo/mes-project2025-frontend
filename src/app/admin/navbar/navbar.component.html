@@ -1,34 +1,46 @@
-<nav class="navbar navbar-expand-lg navbar-light bg-light p-0 ">
+<nav class="navbar navbar-expand-lg navbar-light">
+    <div class="container-fluid">
+        <!-- Logo -->
+        <a class="navbar-brand" href="#">
+            <!--<img [src]="logoUrl" alt="Logo" height="40" width="80"> -->
+            <app-mes-logo></app-mes-logo>
+        </a>
 
-  <div class="container-fluid">
-    <!-- Logo -->
-    <a class="navbar-brand" href="#">
-      <!--<img [src]="logoUrl" alt="Logo" height="40" width="80"> -->
-      <app-mes-logo></app-mes-logo>
-    </a>
+        <!-- Search form -->
+        <form class="d-flex mx-auto">
+            <div class="input-group">
+                <input class="form-control" type="search" placeholder="Search..." aria-label="Search">
+                <button class="btn" type="submit">
+                    <i class="bi bi-search"></i>
+                </button>
+            </div>
+        </form>
 
-    <!-- Search form -->
-    <form class="d-flex mx-auto">
-      <div class="input-group">
-        <input class="form-control" type="search" placeholder="Search" aria-label="Search">
-        <button class="btn btn-outline-primary" type="submit">
-          <i class="bi bi-search"></i>
-        </button>
-      </div>
-    </form>
-    <div class="bell">
-      <i class="bi bi-bell notification-bell me-4 "></i>
+        <!-- Right section -->
+        <div class="d-flex align-items-center">
+            <!-- Notification bell -->
+            <div class="bell">
+                <i class="bi bi-bell notification-bell me-4 "></i>
+            </div>
+
+            <!-- User profile dropdown -->
+            <div ngbDropdown class="dropdown">
+                <div class="d-flex align-items-center" role="button" ngbDropdownToggle>
+                    <img [src]="userPhotoUrl" alt="User photo" class="rounded-circle" width="43" height="43">
+                </div>
+                
+                <div ngbDropdownMenu class="dropdown-menu dropdown-menu-end">
+                    <a ngbDropdownItem class="dropdown-item" routerLink="/profile">
+                        <i class="bi bi-person"></i>
+                        Profile
+                    </a>
+                    <div class="dropdown-divider"></div>
+                    <a ngbDropdownItem class="dropdown-item" href="#" (click)="logout()">
+                        <i class="bi bi-box-arrow-right"></i>
+                        Logout
+                    </a>
+                </div>
+            </div>
+        </div>
     </div>
-    <!-- User profile dropdown -->
-    <div ngbDropdown class="dropdown">
-      
-        <img ngbDropdownToggle [src]="userPhotoUrl" alt="User photo" class="rounded-circle" width="43" height="43" role="button">
-      
-      <div ngbDropdownMenu class="dropdown-menu dropdown-menu-end">
-        <a ngbDropdownItem class="dropdown-item" routerLink="/profile">Profile</a>
-        <div class="dropdown-divider"></div>
-        <a ngbDropdownItem class="dropdown-item" href="#" (click)="logout()">Logout</a>
-      </div>
-    </div>
-  </div>
 </nav>

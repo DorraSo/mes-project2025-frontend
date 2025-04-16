@@ -17,8 +17,8 @@
     <table class="table table-striped">
       <thead>
         <tr>
-          
-          <th>Nom d'utilisateur</th>
+          <th>Nom</th>
+          <th>email</th>
           <th>Mot de passe</th>
           <th>
             Rôle
@@ -26,7 +26,7 @@
               <button class="btn btn-link dropdown-toggle p-0" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
                 <i class="bi bi-filter"></i>
               </button>
-              <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+              <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton" style="cursor: pointer;">
                 <li><a class="dropdown-item"  (click)="selectedRole = ''; filterUsersByRole()">Tous</a></li>
                 <li><a class="dropdown-item"  (click)="selectedRole = 'Manager'; filterUsersByRole()">Manager</a></li>
                 <li><a class="dropdown-item"  (click)="selectedRole = 'Opérateur de production'; filterUsersByRole()">Opérateur de production</a></li>
@@ -39,7 +39,8 @@
       </thead>
       <tbody>
         <tr *ngFor="let user of filteredUsers">
-          <td>{{ user.username }}</td>
+          <td>{{user.nom}} {{user.prenom}}</td>
+          <td>{{ user.email }}</td>
           <td>{{ user.password }}</td>
           <td>{{ user.role }}</td>
           <td>
@@ -67,8 +68,16 @@
       </div>
       <div class="modal-body">
         <div class="mb-3">
-          <label for="username" class="form-label"><i class="bi bi-person"></i> Nom d'utilisateur</label>
-          <input type="text" id="username" class="form-control" [(ngModel)]="currentUser.username" placeholder="Entrez le nom d'utilisateur">
+          <label for="nom" class="form-label"><i class="bi bi-person"></i> Nom</label>
+          <input type="text" id="nom" class="form-control" [(ngModel)]="currentUser.nom" placeholder="Entrez le nom d'utilisateur">
+        </div>
+        <div class="mb-3">
+          <label for="prenom" class="form-label"><i class="bi bi-person"></i> Prenom</label>
+          <input type="text" id="prenom" class="form-control" [(ngModel)]="currentUser.prenom" placeholder="Entrez le prenom d'utilisateur">
+        </div>
+        <div class="mb-3">
+          <label for="email" class="form-label"><i class="bi bi-person"></i> email</label>
+          <input type="text" id="email" class="form-control" [(ngModel)]="currentUser.email" placeholder="Entrez l'email d'utilisateur">
         </div>
         <div class="mb-3">
           <label for="password" class="form-label"><i class="bi bi-lock"></i> Mot de passe</label>

@@ -3,6 +3,7 @@ import { UserService } from '../../services/user.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
+
 @Component({
   selector: 'app-users-list',
   standalone: true,
@@ -19,7 +20,7 @@ export class UsersListComponent implements OnInit {
   // Form control
   public isFormVisible = false;
   public isEditing = false;
-  public currentUser: any = { username: '', password: '', role: '' };
+  public currentUser: any = { nom:'' , prenom:'' , username: '', email: '', role: '' };
 
   // Role dropdown options
   public roleOptions: string[] = [
@@ -57,13 +58,16 @@ export class UsersListComponent implements OnInit {
   }
 
   // Filter users based on the selected role
-  public filterUsersByRole(): void {
-    if (this.selectedRole) {
-      this.filteredUsers = this.users.filter(user => user.role === this.selectedRole);
-    } else {
-      this.filteredUsers = this.users; // If no filter is selected, show all users
-    }
+ public filterUsersByRole(): void {
+  if (this.selectedRole) {
+    this.filteredUsers = this.users.filter(user => 
+      user.role.toLowerCase() === this.selectedRole.toLowerCase()
+    );
+  } else {
+    this.filteredUsers = this.users;
   }
+}
+
 
   // Handle role selection change
   public onRoleSelect(event: any): void {
@@ -78,7 +82,7 @@ export class UsersListComponent implements OnInit {
       this.currentUser = { ...user };
     } else {
       this.isEditing = false;
-      this.currentUser = { username: '', password: '', role: '' };
+      this.currentUser = {nom:'',prenom:'', email: '', password: '', role: '' };
     }
   }
 
@@ -87,19 +91,20 @@ export class UsersListComponent implements OnInit {
   }
 
   public saveUser(): void {
-    if (!this.currentUser.username || !this.currentUser.password || !this.currentUser.role) {
+    if (!this.currentUser.nom || !this.currentUser.prenom || !this.currentUser.email || !this.currentUser.role) {
       this.errorMessage = 'Tous les champs sont obligatoires';
       return;
     }
-
+  
     if (this.isEditing) {
-      this.userService.updateUser(this.currentUser.id, this.currentUser).subscribe({
+      const { password, ...userData } = this.currentUser; 
+  
+      this.userService.updateUser(this.currentUser.id, userData).subscribe({
         next: () => {
-          // Find the user in the list and update it
           const index = this.users.findIndex(user => user.id === this.currentUser.id);
           if (index !== -1) {
-            this.users[index] = { ...this.currentUser }; // Update the user in the list
-            this.filterUsersByRole(); // Reapply the filter after updating
+            this.users[index] = { ...userData }; 
+            this.filterUsersByRole();
           }
           this.closeForm();
         },
@@ -110,8 +115,8 @@ export class UsersListComponent implements OnInit {
     } else {
       this.userService.createUser(this.currentUser).subscribe({
         next: (user) => {
-          this.users.push(user); // Add the new user directly to the list
-          this.filterUsersByRole(); // Reapply the filter after adding
+          this.users.push(user);
+          this.filterUsersByRole();
           this.closeForm();
         },
         error: (error) => {
@@ -120,6 +125,7 @@ export class UsersListComponent implements OnInit {
       });
     }
   }
+  
 
   public deleteUser(id: number): void {
     if (confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ?')) {
