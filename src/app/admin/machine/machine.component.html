@@ -1,0 +1,140 @@
+<div class="container">
+    <div class="page-header">
+      <h2>
+        <i class="bi bi-diagram-3 me-2"></i>
+        Gestion des Machines
+      </h2>
+      <div class="header-actions">
+        <span class="header-subtitle">Gérez vos machines</span>
+      </div>
+    </div>
+
+    <!-- Button Section -->
+    <div class="button-section mb-3">
+      <button class="btn btn-primary" (click)="showForm = true">
+        <i class="bi bi-plus-lg"></i> Ajouter une machine
+      </button>
+    </div>
+
+    <!-- Modal Form Section -->
+    <div class="modal" [class.show]="showForm" [style.display]="showForm ? 'block' : 'none'" tabindex="-1" style="background-color: rgba(0,0,0,0.5); z-index: 1050;">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">{{ isEditing ? 'Modifier la Machine' : 'Ajouter une Machine' }}</h5>
+                    <button type="button" class="btn-close" (click)="resetForm()"></button>
+                </div>
+                <div class="modal-body">
+                    <form [formGroup]="machineForm" (ngSubmit)="onSubmit()">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="nom" class="form-label">Nom</label>
+                                <input type="text" class="form-control" id="nom" formControlName="nom">
+                                <div class="text-danger" *ngIf="machineForm.get('nom')?.invalid && machineForm.get('nom')?.touched">
+                                    Le nom est requis
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="role" class="form-label">Rôle</label>
+                                <input type="text" class="form-control" id="role" formControlName="role">
+                                <div class="text-danger" *ngIf="machineForm.get('role')?.invalid && machineForm.get('role')?.touched">
+                                    Le rôle est requis
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="modele" class="form-label">Modèle</label>
+                                <input type="text" class="form-control" id="modele" formControlName="modele">
+                                <div class="text-danger" *ngIf="machineForm.get('modele')?.invalid && machineForm.get('modele')?.touched">
+                                    Le modèle est requis
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="marque" class="form-label">Marque</label>
+                                <input type="text" class="form-control" id="marque" formControlName="marque">
+                                <div class="text-danger" *ngIf="machineForm.get('marque')?.invalid && machineForm.get('marque')?.touched">
+                                    La marque est requise
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="numDeSerie" class="form-label">Numéro de Série</label>
+                                <input type="text" class="form-control" id="numDeSerie" formControlName="numDeSerie">
+                                <div class="text-danger" *ngIf="machineForm.get('numDeSerie')?.invalid && machineForm.get('numDeSerie')?.touched">
+                                    Le numéro de série est requis
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="ordre" class="form-label">Ordre</label>
+                                <input type="number" class="form-control" id="ordre" formControlName="ordre">
+                                <div class="text-danger" *ngIf="machineForm.get('ordre')?.invalid && machineForm.get('ordre')?.touched">
+                                    L'ordre est requis et doit être positif
+                                </div>
+                            </div>
+                            <div class="col-md-12 mb-3">
+                                <label for="ligneDeProduction" class="form-label">Ligne de Production</label>
+                                <select class="form-select" id="ligneDeProduction" formControlName="ligneDeProduction">
+                                    <option value="">Sélectionner une ligne de production</option>
+                                    <option *ngFor="let ligne of lignesDeProduction" [value]="ligne.id">{{ligne.nom}}</option>
+                                </select>
+                                <div class="text-danger" *ngIf="machineForm.get('ligneDeProduction')?.invalid && machineForm.get('ligneDeProduction')?.touched">
+                                    La ligne de production est requise
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" (click)="resetForm()">Annuler</button>
+                    <button type="button" class="btn btn-primary" (click)="onSubmit()" [disabled]="machineForm.invalid">
+                        {{ isEditing ? 'Modifier' : 'Ajouter' }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table Section -->
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead>
+                        <tr>
+                            <th>Nom</th>
+                            <th>Rôle</th>
+                            <th>Modèle</th>
+                            <th>Marque</th>
+                            <th>Numéro de Série</th>
+                            <th>Ordre</th>
+                            <th>Ligne de Production</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let machine of machines">
+                            <td>{{machine.nom}}</td>
+                            <td>{{machine.role}}</td>
+                            <td>{{machine.modele}}</td>
+                            <td>{{machine.marque}}</td>
+                            <td>{{machine.numDeSerie}}</td>
+                            <td>{{machine.ordre}}</td>
+                            <td>{{machine.ligneDeProduction?.nom}}</td>
+                            <td>
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-sm btn-primary" (click)="editMachine(machine)">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-danger" (click)="deleteMachine(machine.id!)">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr *ngIf="machines.length === 0">
+                            <td colspan="8" class="text-center">Aucune machine trouvée</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

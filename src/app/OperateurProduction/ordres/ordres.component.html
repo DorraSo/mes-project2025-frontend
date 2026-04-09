@@ -1,0 +1,205 @@
+<div class="container">
+  <!-- Dashboard Header -->
+  <div class="dashboard-header animate-in">
+    <div class="header-content">
+      <h3 class="dashboard-title">
+        <i class="bi bi-calendar3 pulse"></i>
+        <span class="title-text">Planning de Production</span>
+      </h3>
+      <p class="dashboard-subtitle">{{ currentDate | date:'EEEE d MMMM yyyy' }}</p>
+    </div>
+    <!-- View Type Controls -->
+    <div class="view-controls">
+      <button class="view-btn" [class.active]="viewType === 'month'" (click)="setViewType('month')" title="Vue mensuelle">
+        <i class="bi bi-calendar-month"></i>
+        <span>Mois</span>
+        <div class="tooltip-content">Afficher le calendrier mensuel</div>
+      </button>
+      <button class="view-btn" [class.active]="viewType === 'week'" (click)="setViewType('week')" title="Vue hebdomadaire">
+        <i class="bi bi-calendar-week"></i>
+        <span>Semaine</span>
+        <div class="tooltip-content">Afficher le planning de la semaine</div>
+      </button>
+      <button class="view-btn" [class.active]="viewType === 'day'" (click)="setViewType('day')" title="Vue journalière">
+        <i class="bi bi-calendar-day"></i>
+        <span>Jour</span>
+        <div class="tooltip-content">Afficher les tâches du jour</div>
+      </button>
+    </div>
+  </div>
+
+  <!-- Calendar Controls -->
+  <div class="calendar-controls">
+    <button class="nav-btn" (click)="changeDate(-1)" title="Période précédente">
+      <i class="bi bi-chevron-left"></i>
+    </button>
+    <div class="date-selection">
+      <div class="date-input-wrapper" [class.active]="datePickerOpen">
+        <input *ngIf="viewType === 'month'" 
+               type="month" 
+               [value]="currentDate | date:'yyyy-MM'" 
+               (change)="onDateChange($event)"
+               (focus)="datePickerOpen = true"
+               (blur)="datePickerOpen = false"
+               class="form-control date-input">
+        <input *ngIf="viewType === 'week'" 
+               type="week" 
+               [value]="getWeekInputValue()" 
+               (change)="onDateChange($event)"
+               (focus)="datePickerOpen = true"
+               (blur)="datePickerOpen = false"
+               class="form-control date-input">
+        <input *ngIf="viewType === 'day'" 
+               type="date" 
+               [value]="currentDate | date:'yyyy-MM-dd'" 
+               (change)="onDateChange($event)"
+               (focus)="datePickerOpen = true"
+               (blur)="datePickerOpen = false"
+               class="form-control date-input">
+        <i class="bi bi-calendar3 date-icon" [class.active]="datePickerOpen"></i>
+      </div>
+    </div>
+    <button class="nav-btn" (click)="changeDate(1)" title="Période suivante">
+      <i class="bi bi-chevron-right"></i>
+    </button>
+    <button class="today-btn" (click)="goToToday()" [class.current-day]="isCurrentDay()">
+      <i class="bi bi-calendar-check-fill"></i>
+      <span>Aujourd'hui</span>
+    </button>
+  </div>
+
+  <!-- Month View -->
+  <div *ngIf="viewType === 'month'" class="table-responsive-wrapper">
+    <table class="table">
+      <thead>
+        <tr>
+          <ng-container *ngFor="let week of displayedDates2">
+            <th colspan="7" class="text-center">Semaine</th>
+          </ng-container>
+        </tr>
+        <tr>
+          <ng-container *ngFor="let week of displayedDates2">
+            <ng-container *ngFor="let dayObj of week; let dayIndex = index">
+              <th class="text-center" 
+                  [class.current-day]="dayObj.day && isCurrentDate(dayObj.day)" 
+                  [class.week-start]="dayIndex === 0" 
+                  [class.week-end]="dayIndex === 6">
+                <div *ngIf="dayObj.day">{{ dayObj.day | date: 'd MMM' }}</div>
+                <div *ngIf="!dayObj.day" class="disabled-day">-</div>
+              </th>
+            </ng-container>
+          </ng-container>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <ng-container *ngFor="let week of displayedDates2">
+            <ng-container *ngFor="let dayObj of week; let dayIndex = index">
+              <td class="text-center" 
+                  [class.current-day]="dayObj.day && isCurrentDate(dayObj.day)" 
+                  [class.other-month]="!dayObj.day" 
+                  [class.week-start]="dayIndex === 0" 
+                  [class.week-end]="dayIndex === 6">
+                <ng-container *ngIf="dayObj.day">
+                  <ng-container *ngFor="let task of getTasksForDay(dayObj.day)">
+                    <div class="order-card" [ngStyle]="{'background-color': getOrderColor(task.ordreDeProduction.id), 'color': '#1A1A1A'}" (click)="goToTaskDetails(task)" role="button" tabindex="0">
+  <strong>{{ task.ordreDeProduction.nom }}</strong><br>
+<span>{{ task.ordreDeProduction.ligneDeProduction.nom }}</span><br>
+<span>{{ task.machine.nom }} [{{ task.machine.role }}]</span><br>
+
+</div>
+                  </ng-container>
+                </ng-container>
+              </td>
+            </ng-container>
+          </ng-container>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Week View -->
+  <div *ngIf="viewType === 'week'" class="table-responsive-wrapper">
+    <table class="table">
+      <thead>
+        <tr>
+          <th *ngFor="let date of displayedDates" 
+              class="text-center" 
+              [class.current-day]="isCurrentDate(date)">
+            {{ date | date:'EEE d/MM' }}
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td *ngFor="let date of displayedDates" 
+              class="text-center" 
+              [class.current-day]="isCurrentDate(date)">
+            <ng-container *ngFor="let task of getTasksForDay(date)">
+              <div class="order-card" 
+                   [ngStyle]="{'background-color': getOrderColor(task.ordreDeProduction.id), 'color': '#1A1A1A'}">
+                <strong>{{ task.ordreDeProduction.nom }}</strong><br>
+<span>{{ task.ordreDeProduction.ligneDeProduction.nom }}</span><br>
+<span>{{ task.machine.nom }} [{{ task.machine.role }}]</span><br>
+              </div>
+            </ng-container>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Day View -->
+  <div *ngIf="viewType === 'day'" class="table-responsive-wrapper">
+    <table class="table">
+      <thead>
+        <tr>
+          <th *ngFor="let hour of hours" 
+              class="text-center"
+              [class.current-hour]="isCurrentHour(hour)">
+            {{ hour }}
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <ng-container *ngFor="let hour of hours; let hourIdx = index">
+            <td class="text-center"
+                [class.current-hour]="isCurrentHour(hour)"
+                [attr.data-hour]="hourIdx">
+              <ng-container *ngFor="let task of getTasksForDayAndHour(currentDate, hour)">
+                <div class="order-card small-card" 
+                     [ngStyle]="{
+                       'background-color': getOrderColor(task.ordreDeProduction.id),
+                       'color': '#1A1A1A',
+                       'min-width': '80px',
+                       'position': 'relative',
+                       'grid-column': 'span ' + getTaskDuration(task, hour) + ' / auto'
+                     }"
+                     (click)="goToTaskDetails(task)" role="button" tabindex="0">
+                  <span class="resize-handle left"
+                        title="Ajuster le début">
+                    <span class="handle-grip"></span>
+                  </span>
+                  <span class="resize-handle right"
+                        title="Ajuster la fin">
+                    <span class="handle-grip"></span>
+                  </span>
+                  <div class="task-content">
+                    <strong>{{ task.ordreDeProduction.nom }}</strong><br>
+<span>{{ task.ordreDeProduction.ligneDeProduction.nom }}</span><br>
+<span>{{ task.machine.nom }} [{{ task.machine.role }}]</span><br>
+<div class="task-details">
+  <span class="machine-name">{{ task.machine.nom }}</span>
+  <span class="task-time">{{ getTaskTimeRange(task) }}</span>
+</div>
+                  </div>
+                </div>
+              </ng-container>
+            </td>
+          </ng-container>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

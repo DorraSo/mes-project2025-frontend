@@ -1,0 +1,75 @@
+<div class="container">
+  <div class="page-header">
+    <h2>
+      <i class="bi bi-box me-2"></i>
+      Gestion des Produits
+    </h2>
+    <div class="header-actions">
+      <span class="header-subtitle">Gérez vos produits</span>
+    </div>
+  </div>
+  <!-- Button Section -->
+  <div class="button-section mb-3">
+    <button class="btn btn-primary" (click)="openAddForm()">
+      <i class="bi bi-plus-lg"></i> Ajouter un produit
+    </button>
+  </div>
+  <!-- Table Section -->
+  <div class="card">
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Nom</th>
+              <th>Description</th>
+              <th>Référence</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let produit of produits">
+              <td>{{ produit.nom }}</td>
+              <td>{{ produit.description }}</td>
+              <td>{{ produit.reference }}</td>
+              <td>
+                <button class="btn btn-sm btn-primary me-2" (click)="openEditForm(produit)">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button class="btn btn-sm btn-danger" (click)="deleteProduit(produit)">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Product Form -->
+  <div class="modal" [class.show]="showForm" [style.display]="showForm ? 'block' : 'none'" tabindex="-1">
+    <div class="modal-content">
+      <span class="close" (click)="closeForm()">&times;</span>
+      <h3>{{ isEditing ? 'Modifier Produit' : 'Ajouter Produit' }}</h3>
+      <form (ngSubmit)="saveProduit(selectedProduit!)" *ngIf="selectedProduit">
+        <div class="form-group">
+          <label for="nom">Nom</label>
+          <input type="text" id="nom" name="nom" [(ngModel)]="selectedProduit.nom" required>
+        </div>
+        <div class="form-group">
+          <label for="description">Description</label>
+          <textarea id="description" name="description" [(ngModel)]="selectedProduit.description" required></textarea>
+        </div>
+        <div class="form-group">
+          <label for="reference">Référence</label>
+          <input type="text" id="reference" name="reference" [(ngModel)]="selectedProduit.reference" required>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" (click)="closeForm()">Annuler</button>
+          <button type="submit" class="btn btn-primary">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

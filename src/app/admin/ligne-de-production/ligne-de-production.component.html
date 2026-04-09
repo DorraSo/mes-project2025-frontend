@@ -1,0 +1,100 @@
+<div class="container">
+  <div class="page-header">
+    <h2>
+      <i class="bi bi-diagram-3 me-2"></i>
+      Gestion des Lignes de Production
+    </h2>
+    <div class="header-actions">
+      <span class="header-subtitle">Gérez vos lignes de production</span>
+    </div>
+  </div>
+  <!-- Button Section -->
+  <div class="button-section mb-3">
+    <button class="btn btn-primary" (click)="openAddForm()">
+      <i class="bi bi-plus-lg"></i> Ajouter une ligne de production
+    </button>
+  </div>
+  <!-- Table Section -->
+  <div class="card">
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Nom</th>
+              <th>Description</th>
+              <th>État</th>
+              <th>Date de mise en service</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let ligne of lignesDeProduction">
+              <td>{{ ligne.nom }}</td>
+              <td>{{ ligne.description }}</td>
+              <td>
+                <span [ngClass]="{
+                  'badge bg-production': ligne.statut === 'EN_PRODUCTION',
+                  'badge bg-arretee': ligne.statut === 'ARRETEE',
+                  'badge bg-attente': ligne.statut === 'EN_ATTENTE',
+                  'badge bg-panne': ligne.statut === 'EN_PANNE',
+                  'badge bg-maintenance': ligne.statut === 'EN_MAINTENANCE'
+                }">{{ ligne.statut }}</span>
+              </td>
+              <td>{{ ligne.dateMiseService | date:'dd/MM/yyyy' }}</td>
+              <td>
+                <button class="btn btn-sm btn-primary me-2" (click)="openEditForm(ligne)">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button class="btn btn-sm btn-danger" (click)="deleteLigneDeProduction(ligne)">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Ligne de Production Form -->
+  <div class="modal" [class.show]="showForm" [style.display]="showForm ? 'block' : 'none'" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>{{ isEditing ? 'Modifier Ligne de Production' : 'Ajouter Ligne de Production' }}</h3>
+          <span class="close" (click)="closeForm()">&times;</span>
+        </div>
+        <div class="modal-body">
+          <form (ngSubmit)="saveLigneDeProduction()" *ngIf="selectedLigne">
+            <div class="form-group">
+              <label for="nom">Nom</label>
+              <input type="text" id="nom" name="nom" class="form-control" [(ngModel)]="selectedLigne.nom" required>
+            </div>
+            <div class="form-group">
+              <label for="description">Description</label>
+              <textarea id="description" name="description" class="form-control" [(ngModel)]="selectedLigne.description"></textarea>
+            </div>
+            <div class="form-group" *ngIf="isEditing">
+              <label for="statut">Statut</label>
+              <select id="statut" name="statut" class="form-control" [(ngModel)]="selectedLigne.statut">
+                <option *ngFor="let statut of statutsLP" [value]="statut">{{ statut }}</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="dateMiseService">Date de mise en service</label>
+              <input type="date" id="dateMiseService" name="dateMiseService" class="form-control"
+                     [ngModel]="selectedLigne.dateMiseService | date:'yyyy-MM-dd'" 
+                     (ngModelChange)="selectedLigne.dateMiseService = $event">
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="btn btn-secondary" (click)="closeForm()">Annuler</button>
+              <button type="submit" class="btn btn-primary">Enregistrer</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

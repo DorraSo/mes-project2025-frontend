@@ -1,0 +1,318 @@
+.container {
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* Page Header Styles */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.page-header h2 {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.page-header h2 i {
+  font-size: 1.75rem;
+  color: #3b82f6;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.header-subtitle {
+  color: #64748b;
+  font-size: 1rem;
+  font-weight: 500;
+  margin-right: 1rem;
+}
+
+
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1050;
+  padding: 1rem;
+  margin-top: 70px;
+}
+
+.modal-dialog {
+  width: 100%;
+  max-width: 600px;
+  margin: auto;
+  transform: translateY(-2vh);
+}
+
+.modal-content {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.15);
+  border: none;
+  position: relative;
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+.modal-header {
+  padding: 1.5rem 2rem;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #f8fafc;
+}
+
+.modal-body {
+  padding: 2rem;
+  max-height: calc(100vh - 200px);
+  overflow-y: auto;
+}
+
+.form-group {
+  margin-bottom: 1.75rem;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 0.75rem;
+  font-weight: 600;
+  color: #1e293b;
+  font-size: 0.95rem;
+}
+
+.form-control, .form-select {
+  width: 100%;
+  padding: 0.875rem 1rem;
+  border: 2px solid #e2e8f0;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+  font-size: 1rem;
+  background-color: #fff;
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+  outline: none;
+}
+
+.form-control::placeholder {
+  color: #94a3b8;
+}
+
+.modal-footer {
+  padding: 1.5rem 2rem;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  background-color: #f8fafc;
+}
+
+.spinner-border {
+  width: 3rem;
+  height: 3rem;
+  margin: 2rem auto;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .table-responsive {
+    font-size: 0.9em;
+  }
+  
+  .btn-sm {
+    padding: 0.2rem 0.4rem;
+    font-size: 0.8rem;
+  }
+}
+
+.orders-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.order-card {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+  transition: transform 0.2s;
+  overflow: hidden;
+  border: 1px solid #eef2f7;
+}
+
+.order-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.12);
+}
+
+.order-header {
+  padding: 0.75rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #eef2f7;
+  background-color: white; /* Fond blanc par défaut */
+  position: relative; 
+  border-top: 4px solid transparent; /* Bordure supérieure pour la couleur de priorité */
+}
+
+/* Styles pour la bordure supérieure basée sur la priorité */
+.order-header.priority-high {
+  border-top-color: #ef4444;
+}
+.order-header.priority-medium {
+  border-top-color: #f97316;
+}
+.order-header.priority-low {
+  border-top-color: #22c55e;
+}
+
+/* Styles pour le badge de priorité */
+.priority-badge {
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: white; /* Texte blanc par défaut pour les badges */
+  background-color: #64748b; /* Fond par défaut */
+}
+
+/* Couleurs de fond spécifiques pour le badge */
+.order-header.priority-high .priority-badge {
+  background-color: #ef4444;
+}
+.order-header.priority-medium .priority-badge {
+  background-color: #f97316;
+}
+.order-header.priority-low .priority-badge {
+  background-color: #22c55e;
+}
+
+/* Assurer que le texte dans l'en-tête reste de la couleur par défaut */
+.order-header h4, .order-header .btn i {
+  color: inherit; /* Ou définir une couleur spécifique comme #1e293b */
+}
+
+.status-en-cours { 
+  background-color: #0ea5e9; 
+  color: white;
+}
+.status-en-attente { 
+  background-color: #d4d4d4; 
+  color: #525252;
+}
+.status-termine { 
+  background-color: #16a34a; 
+  color: white;
+}
+.status-annule { 
+  background-color: #ef4444; 
+  color: white;
+}
+
+.order-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.order-title h4 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.priority-badge {
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  background: rgba(0, 0, 0, 0.05);
+  color: #4b5563;
+}
+
+.order-content {
+  padding: 0.75rem;
+}
+
+.order-info p {
+  margin: 0.5rem 0;
+  display: flex;
+  align-items: center;
+  color: #4b5563;
+  font-size: 0.875rem;
+}
+
+.order-info i {
+  color: #6b7280;
+  font-size: 1rem;
+  margin-right: 0.5rem;
+}
+
+.status-badge {
+  padding: 0.35rem 0.75rem;
+  border-radius: 4px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  margin-top: 0.75rem;
+  font-size: 0.75rem;
+}
+
+.status-en-cours { 
+  background-color: #e0f2fe; 
+  color: #0369a1;
+}
+.status-en-attente { 
+  background-color: #fef9c3; 
+  color: #854d0e;
+}
+.status-termine { 
+  background-color: #dcfce7; 
+  color: #15803d;
+}
+.status-annule { 
+  background-color: #fee2e2; 
+  color: #b91c1c;
+}
+
+.order-actions button {
+  padding: 0.35rem;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid #e5e7eb;
+  color: #6b7280;
+  transition: all 0.2s;
+}
+
+.order-actions button:hover {
+  background: #f3f4f6;
+  color: #1f2937;
+  border-color: #d1d5db;
+}

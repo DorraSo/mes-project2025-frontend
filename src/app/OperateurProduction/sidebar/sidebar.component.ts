@@ -18,9 +18,10 @@ interface MenuItem {
 })
 export class SidebarComponent {
   menuItems: MenuItem[] = [
-    { icon: 'bi-house-door', label: 'Accueil', route: '/Operateur-production/machines' },
-    { icon: 'bi-tools', label: 'Machines', route: '/Operateur-production/machines' },
-    { icon: 'bi-diagram-3', label: 'Ligne de Production', route: '/Operateur-production/ligne-de-production' },
-    { icon: 'bi-diagram-3', label: 'Produit', route: '/Operateur-production/produits' }
+    { icon: 'bi-house-door', label: 'Accueil', route: '/Operateur-production' },
+    { icon: 'bi-tools', label: 'Incidents', route: '/Operateur-production/incident' },
+    { icon: 'bi-tools', label: 'Ordres', route: '/Operateur-production/ordres' },
+    
+    
   ];
 }

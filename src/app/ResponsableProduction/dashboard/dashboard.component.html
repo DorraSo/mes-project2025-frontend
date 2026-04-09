@@ -1,0 +1,57 @@
+<div class="dashboard-bg">
+  <div class="dashboard-topbar">
+    <div class="greeting">
+      <mat-icon>emoji_people</mat-icon>
+      <span>{{ greeting }}, <b>{{ userName }}</b></span>
+    </div>
+    <div class="date">
+      <mat-icon>calendar_today</mat-icon>
+      <span>{{ currentDate }}</span>
+    </div>
+  </div>
+  <div class="dashboard-container">
+    <div class="kpi-section">
+      <h2>Tableau de bord MES</h2>
+      <div class="kpi-cards">
+        <mat-card *ngFor="let kpi of kpis" class="kpi-card kpi-hover">
+          <mat-icon class="kpi-icon" [ngStyle]="{ color: kpi.color }">{{ kpi.icon }}</mat-icon>
+          <div class="kpi-info">
+            <div class="kpi-title">{{ kpi.title }}</div>
+            <div class="kpi-value">{{ kpi.value }} <span class="kpi-unit">{{ kpi.unit }}</span></div>
+          </div>
+        </mat-card>
+      </div>
+    </div>
+    <hr class="divider" />
+    <div class="incident-section">
+      <h3 class="incident-title"><mat-icon>report</mat-icon> Incidents par Type</h3>
+      <div class="kpi-cards kpi-cards-incidents">
+        <mat-card *ngFor="let type of incidentTypes" class="kpi-card kpi-incident-card kpi-hover">
+          <mat-icon class="kpi-icon" [ngStyle]="{ color: getIncidentColor(type) }">
+            {{ getIncidentIcon(type) }}
+          </mat-icon>
+          <div class="kpi-info">
+            <div class="kpi-title">{{ incidentTypeLabels[type] }}</div>
+            <div class="kpi-value">{{ incidentCounts[type] || 0 }}</div>
+          </div>
+        </mat-card>
+      </div>
+    </div>
+    <div class="charts-section">
+      <h3>Production par Ligne</h3>
+      <ngx-charts-bar-vertical
+        [view]="view"
+        [scheme]="colorScheme"
+        [results]="productionData"
+        [gradient]="false"
+        [xAxis]="true"
+        [yAxis]="true"
+        [legend]="false"
+        [showXAxisLabel]="true"
+        [showYAxisLabel]="true"
+        xAxisLabel="Ligne"
+        yAxisLabel="Production (pcs)">
+      </ngx-charts-bar-vertical>
+    </div>
+  </div>
+</div>

@@ -2,120 +2,62 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
+import { User } from './user.service';
+import { Machine } from '../models/machine.model';
 
-
-interface ApiTask {
+export interface OrdreDeProduction {
   id: number;
-  nom: string;
-  date: string;
-  periode: string;
-  user: {
+  nom: string; // Added order name
+  statut: string;
+  ligneDeProduction: {
     id: number;
-    [key: string]: any;
+    nom: string; // Added production line name
+    machines: Machine[];
   };
-  color?: string;
 }
 
-export interface Task {
-  id: number;
-  userId: number;
-  date: string; // YYYY-MM-DD format
-  period: string; // e.g., "9h-10h"
-  taskName: string;
-  color?: string;
+export interface Tache {
+  id?: number;
+  operateur: User;
+  machine: Machine;
+  ordreDeProduction: OrdreDeProduction;
+  dateDebutEstime: string;
+  dateDebut: string;
+  dateFinEstime: string;
+  dateFin: string;
+  statut: string;
 }
+
 @Injectable({
   providedIn: 'root'
 })
 export class TaskService {
-  private apiUrl = `http://localhost:8081/api/taches`;
+  private apiUrl = `http://localhost:8081/taches`;
 
   constructor(private http: HttpClient) { }
 
-  getTasks(): Observable<Task[]> {
-    return this.http.get<ApiTask[]>(this.apiUrl).pipe(
-      map((tasks: ApiTask[]) => tasks.map((task: ApiTask) => ({
-        id: task.id,
-        userId: task.user.id,
-        date: task.date,
-        period: task.periode,
-        taskName: task.nom,
-        color: task.color
-      })))
-    );
+  getTasks(): Observable<Tache[]> {
+    return this.http.get<Tache[]>(this.apiUrl);
   }
 
-  getTaskById(id: number): Observable<Task> {
-    return this.http.get<Task>(`${this.apiUrl}/${id}`);
+  getTasksByOperator(operatorId: number): Observable<Tache[]> {
+    return this.http.get<Tache[]>(`${this.apiUrl}/by-operateur/${operatorId}`);
   }
 
-  createTask(task: Task): Observable<Task> {
-    return this.http.post<Task>(this.apiUrl, task);
+  getTaskById(id: number): Observable<Tache> {
+    return this.http.get<Tache>(`${this.apiUrl}/${id}`);
   }
 
-  updateTask(id: number, task: Task): Observable<Task> {
-    // Convert Task to ApiTask format
-    const apiTask: ApiTask = {
-      id: task.id,
-      nom: task.taskName,
-      date: task.date,
-      periode: task.period,
-      user: {
-        id: task.userId
-      },
-      color: task.color
-    };
-
-    return this.http.put<ApiTask>(`${this.apiUrl}/${id}`, apiTask).pipe(
-      map((response: ApiTask) => ({
-        id: response.id,
-        userId: response.user.id,
-        date: response.date,
-        period: response.periode,
-        taskName: response.nom,
-        color: response.color
-      }))
-    );
+  createTask(tache: Tache): Observable<Tache> {
+    return this.http.post<Tache>(this.apiUrl, tache);
   }
 
-  copyTask(task: Task): Observable<Task> {
-    // Create a new task with the same properties
-    const apiTask = {
-      nom: task.taskName,
-      date: task.date,
-      periode: task.period,
-      user: {
-        id: task.userId
-      },
-      color: task.color
-    };
-
-    return this.http.post<ApiTask>(`${this.apiUrl}`, apiTask).pipe(
-      map((response: ApiTask) => ({
-        id: response.id,
-        userId: response.user.id,
-        date: response.date,
-        period: response.periode,
-        taskName: response.nom,
-        color: response.color
-      }))
-    );
+  updateTask(id: number, tache: Tache): Observable<Tache> {
+    return this.http.put<Tache>(`${this.apiUrl}/${id}`, tache);
   }
 
   deleteTask(id: number): Observable<any> {
     return this.http.delete<any>(`${this.apiUrl}/${id}`);
   }
 
-  getTasksByUserId(userId: number): Observable<Task[]> {
-    return this.http.get<Task[]>(`${this.apiUrl}/user/${userId}`);
-  }
-
-  getTasksByDateRange(startDate: Date, endDate: Date): Observable<Task[]> {
-    return this.http.get<Task[]>(`${this.apiUrl}/date-range`, {
-      params: {
-        startDate: startDate.toISOString(),
-        endDate: endDate.toISOString()
-      }
-    });
-  }
 } 

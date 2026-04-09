@@ -1,0 +1,170 @@
+<div class="page-container">
+  <div class="page-header">
+    <h2>
+      <i class="bi bi-tools"></i>
+      Détails de l'Ordre de Maintenance
+    </h2>
+    <div class="header-actions">
+      <span class="header-subtitle">Consultez les détails de l'ordre</span>
+    </div>
+  </div>
+
+  <div class="page-content">
+    <!-- Loading State -->
+    <div *ngIf="isLoading" class="loading-state">
+      <mat-spinner diameter="40"></mat-spinner>
+      <span>Chargement...</span>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="!isLoading && !ordre" class="error-state">
+      <mat-icon>error_outline</mat-icon>
+      <span>Impossible de charger les détails de l'ordre</span>
+    </div>
+
+    <!-- Order Details -->
+    <div *ngIf="!isLoading && ordre" class="details-container">
+      <mat-card class="details-card">
+        <div class="card-header">
+          <div class="header-main">
+            <div class="order-id">Ordre #{{ ordre.id }}</div>
+            <div class="badges">
+              <span class="status-badge" [ngClass]="ordre.statut.toLowerCase()">
+                {{ ordre.statut }}
+              </span>
+              <span class="priority-badge" [ngClass]="ordre.priorite.toLowerCase()">
+                <mat-icon>flag</mat-icon>
+                {{ ordre.priorite }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="details-grid">
+          <!-- Control Buttons Section -->
+          <div class="details-section control-buttons-section">
+            <div class="section-header">
+              <mat-icon>settings</mat-icon>
+              <h3 class="section-title">Actions</h3>
+            </div>
+            <div class="section-content">
+              <div class="control-buttons">
+                <button mat-raised-button color="primary" 
+                        *ngIf="ordre.statut === 'NOUVEAU'"
+                        (click)="startOrder()">
+                  <mat-icon>play_arrow</mat-icon>
+                  Démarrer
+                </button>
+                
+                <button mat-raised-button color="accent" 
+                        *ngIf="ordre.statut === 'EN_COURS'"
+                        (click)="pauseOrder()">
+                  <mat-icon>pause</mat-icon>
+                  Mettre en pause
+                </button>
+                
+                <button mat-raised-button color="primary" 
+                        *ngIf="ordre.statut === 'EN_PAUSE'"
+                        (click)="resumeOrder()">
+                  <mat-icon>play_arrow</mat-icon>
+                  Reprendre
+                </button>
+                
+                <button mat-raised-button color="warn" 
+                        *ngIf="ordre.statut === 'EN_COURS' || ordre.statut === 'EN_PAUSE'"
+                        (click)="endOrder()">
+                  <mat-icon>stop</mat-icon>
+                  Terminer
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dates Section -->
+          <div class="details-section">
+            <div class="section-header">
+              <mat-icon>event</mat-icon>
+              <h3 class="section-title">Dates</h3>
+            </div>
+            <div class="section-content">
+              <div class="detail-item">
+                <mat-icon>event</mat-icon>
+                <div class="detail-content">
+                  <span class="detail-label">Date début estimée</span>
+                  <span class="detail-value">{{ ordre.dateDebutEstime | date:'dd/MM/yyyy HH:mm' }}</span>
+                </div>
+              </div>
+              <div class="detail-item">
+                <mat-icon>event_available</mat-icon>
+                <div class="detail-content">
+                  <span class="detail-label">Date fin estimée</span>
+                  <span class="detail-value">{{ ordre.dateFinEstime | date:'dd/MM/yyyy HH:mm' }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panne Section -->
+          <div class="details-section" *ngIf="ordre.panne">
+            <div class="section-header">
+              <mat-icon>warning</mat-icon>
+              <h3 class="section-title">Incident</h3>
+            </div>
+            <div class="section-content">
+              <div class="detail-item">
+                <mat-icon>description</mat-icon>
+                <div class="detail-content">
+                  <span class="detail-label">Description</span>
+                  <span class="detail-value">{{ ordre.panne.description }}</span>
+                </div>
+              </div>
+              <div class="detail-item" *ngIf="ordre.panne.ligneDeProduction">
+                <mat-icon>factory</mat-icon>
+                <div class="detail-content">
+                  <span class="detail-label">Ligne de production</span>
+                  <span class="detail-value">{{ ordre.panne.ligneDeProduction.nom }}</span>
+                </div>
+              </div>
+              <div class="detail-item" *ngIf="ordre.panne.machine">
+                <mat-icon>precision_manufacturing</mat-icon>
+                <div class="detail-content">
+                  <span class="detail-label">Machine</span>
+                  <span class="detail-value">{{ ordre.panne.machine.nom }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Techniciens Section -->
+          <div class="details-section">
+            <div class="section-header">
+              <mat-icon>engineering</mat-icon>
+              <h3 class="section-title">Techniciens assignés</h3>
+            </div>
+            <div class="section-content">
+              <div class="techniciens-list">
+                <div class="technicien-item" *ngFor="let technicien of ordre.techniciens">
+                  <mat-icon>person</mat-icon>
+                  <span>{{ technicien.nom }} {{ technicien.prenom }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Commentaires Section -->
+          <div class="details-section" *ngIf="ordre.commentaire">
+            <div class="section-header">
+              <mat-icon>notes</mat-icon>
+              <h3 class="section-title">Commentaires</h3>
+            </div>
+            <div class="section-content">
+              <div class="commentaires-content">
+                {{ ordre.commentaire }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </mat-card>
+    </div>
+  </div>
+</div> 

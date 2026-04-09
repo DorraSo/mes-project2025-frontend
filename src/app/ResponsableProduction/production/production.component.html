@@ -1,0 +1,353 @@
+<div class="container">
+  <!-- Dashboard Header with animation -->
+  <div class="dashboard-header animate-in">
+    <div class="header-content">
+      <h3 class="dashboard-title">
+        <i class="bi bi-calendar3 pulse"></i>
+        <span class="title-text">Planning de Production</span>
+      </h3>
+      <p class="dashboard-subtitle">{{ currentDate | date:'EEEE d MMMM yyyy' }}</p>
+    </div>
+
+    <!-- View Type Controls with tooltips -->
+    <div class="view-controls">
+      <button class="view-btn" 
+              [class.active]="viewType === 'month'"
+              (click)="setViewType('month')"
+              title="Vue mensuelle">
+        <i class="bi bi-calendar-month"></i>
+        <span>Mois</span>
+        <div class="tooltip-content">Afficher le calendrier mensuel</div>
+      </button>
+      <button class="view-btn"
+              [class.active]="viewType === 'week'"
+              (click)="setViewType('week')"
+              title="Vue hebdomadaire">
+        <i class="bi bi-calendar-week"></i>
+        <span>Semaine</span>
+        <div class="tooltip-content">Afficher le planning de la semaine</div>
+      </button>
+      <button class="view-btn"
+              [class.active]="viewType === 'day'"
+              (click)="setViewType('day')"
+              title="Vue journalière">
+        <i class="bi bi-calendar-day"></i>
+        <span>Jour</span>
+        <div class="tooltip-content">Afficher les tâches du jour</div>
+      </button>
+    </div>
+  </div>
+
+  <!-- Navigation and Search Controls with animations -->
+  <div class="controls-wrapper mb-4 animate-in">
+    <div class="controls-container">
+      <!-- Search Users with enhanced feedback -->
+      <div class="search-control">
+        <div class="search-input-wrapper">
+          <div class="input-group" [class.is-searching]="isSearching">
+            <span class="input-group-text">
+              <i class="bi" [class.bi-search]="!isSearching" [class.bi-arrow-clockwise]="isSearching"></i>
+            </span>
+            <input type="text" 
+                   class="form-control" 
+                   placeholder="Rechercher des utilisateurs..."
+                   [(ngModel)]="searchQuery"
+                   (input)="searchUsers($event)"
+                   (focus)="searchFocused = true"
+                   (blur)="searchFocused = false"
+                   [attr.aria-label]="'Rechercher des utilisateurs'">
+            <span class="input-group-text clear-search" *ngIf="searchQuery"
+                  (click)="clearSearch()"
+                  role="button"
+                  tabindex="0"
+                  [attr.aria-label]="'Effacer la recherche'">
+              <i class="bi bi-x-circle"></i>
+            </span>
+          </div>
+          <div class="search-focus-indicator"></div>
+          <!-- Search Results Count with status -->
+          <div class="search-results-count" *ngIf="searchQuery || isSearching">
+            <ng-container *ngIf="!isSearching; else searchingTemplate">
+              <span [class.text-success]="filteredLignes.length > 0">
+                {{ filteredLignes.length }} résultat(s) trouvé(s)
+              </span>
+            </ng-container>
+            <ng-template #searchingTemplate>
+              <span class="searching-text">
+                <i class="bi bi-arrow-clockwise rotating"></i>
+                Recherche en cours...
+              </span>
+            </ng-template>
+          </div>
+        </div>
+      </div>
+
+      <!-- Calendar Controls with tooltips -->
+      <div class="calendar-controls">
+        <button class="nav-btn" 
+                (click)="changeDate(-1)"
+                title="Période précédente">
+          <i class="bi bi-chevron-left"></i>
+        </button>
+
+        <!-- Date Selection Controls with enhanced UI -->
+        <div class="date-selection">
+          <div class="date-input-wrapper" [class.active]="datePickerOpen">
+            <!-- Month Picker -->
+            <input *ngIf="viewType === 'month'" 
+                   type="month" 
+                   [value]="currentDate | date:'yyyy-MM'"
+                   (change)="onDateChange($event)"
+                   (focus)="datePickerOpen = true"
+                   (blur)="datePickerOpen = false"
+                   class="form-control date-input">
+
+            <!-- Week Picker -->
+            <input *ngIf="viewType === 'week'" 
+                   type="week" 
+                   [value]="getWeekInputValue()"
+                   (change)="onDateChange($event)"
+                   (focus)="datePickerOpen = true"
+                   (blur)="datePickerOpen = false"
+                   class="form-control date-input">
+
+            <!-- Day Picker -->
+            <input *ngIf="viewType === 'day'" 
+                   type="date" 
+                   [value]="currentDate | date:'yyyy-MM-dd'"
+                   (change)="onDateChange($event)"
+                   (focus)="datePickerOpen = true"
+                   (blur)="datePickerOpen = false"
+                   class="form-control date-input"
+                   [attr.aria-label]="'Sélectionner une date'">
+            <i class="bi bi-calendar3 date-icon" 
+               [class.active]="datePickerOpen"
+               [class.pulse]="isNewDate"></i>
+          </div>
+        </div>
+
+        <button class="nav-btn" 
+                (click)="changeDate(1)"
+                title="Période suivante"
+                [attr.aria-label]="'Voir la période suivante'">
+          <i class="bi bi-chevron-right"></i>
+        </button>
+
+        <!-- Today Button with status -->
+        <button class="today-btn" (click)="goToToday()" [class.current-day]="isCurrentDay()">
+          <i class="bi bi-calendar-check-fill"></i>
+          <span>{{ getTodayButtonText() }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ordres NON_PLANIFIEE Cards -->
+  <div class="orders-grid" style="margin-bottom: 2rem;" *ngIf="nonPlanifiees.length > 0">
+    <div class="order-card improved-card"
+         *ngFor="let ordre of nonPlanifiees"
+         draggable="true"
+         (dragstart)="onDragStartOrdre(ordre)"
+         (dragend)="onDragEndOrdre()"
+         [ngStyle]="{'background-color': ordre._cardColor}">
+      <div class="order-header" [ngClass]="{
+        'priority-high': ordre.priorite === 'HAUTE',
+        'priority-medium': ordre.priorite === 'MOYENNE',
+        'priority-low': ordre.priorite === 'BASSE'
+      }">
+        <div class="order-title">
+          <h4>{{ ordre.nom }}</h4>
+          <span class="priority-badge">priorité {{ ordre.priorite }}</span>
+        </div>
+      </div>
+      <div class="order-content">
+        <div class="order-info">
+          <p><i class="bi bi-box me-2"></i>{{ ordre.produit?.nom }}</p>
+          <p><i class="bi bi-person me-2"></i>{{ ordre.responsable?.nom }} {{ ordre.responsable?.prenom }}</p>
+          <p><i class="bi bi-calendar me-2"></i>{{ ordre.dateLivraisonExpectee | date:'short' }}</p>
+          <p><i class="bi bi-123 me-2"></i>Quantité: {{ ordre.quantite }}</p>
+        </div>
+        <div class="order-status">
+          <span class="status-badge status-en-attente">NON PLANIFIÉE</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Drop area for cards to return if not dropped in table -->
+  <div style="display:none" (drop)="onDropOrdreBackToList()" (dragover)="$event.preventDefault()"></div>
+
+  <div class="table-responsive-wrapper">
+    <table class="table table">
+      <thead>
+        <tr>
+          <th style="background-color: white;border-top: none; border-left: none;"></th>
+
+          <!-- Month View Headers -->
+          <ng-container *ngIf="viewType === 'month'">
+            <th colspan="7" *ngFor="let weekNumber of getWeekNumbers()" class="text-center">
+              <div *ngIf="weekNumber > 0">Semaine {{ weekNumber }}</div>
+              <div *ngIf="weekNumber === 0">--</div>
+            </th>
+          </ng-container>
+
+          <!-- Week View Headers -->
+          <ng-container *ngIf="viewType === 'week'">
+            <th *ngFor="let date of displayedDates" 
+                class="text-center"
+                [class.current-day]="isCurrentDate(date)">
+              {{ date | date: 'EEE, MMM d' }}
+            </th>
+          </ng-container>
+
+          <!-- Day View Headers -->
+          <ng-container *ngIf="viewType === 'day'">
+            <th *ngFor="let hour of hours" 
+                class="text-center"
+                [class.current-hour]="isCurrentHour(hour)">
+              {{ hour }}
+            </th>
+          </ng-container>
+        </tr>
+
+        <!-- Month View Day Headers -->
+        <tr *ngIf="viewType === 'month'">
+          <th class="text-center split-header"></th>
+          <ng-container *ngFor="let week of displayedDates2">
+            <ng-container *ngFor="let dayObj of week; let dayIndex = index">
+              <th class="text-center" 
+                  [class.current-day]="dayObj.day && isCurrentDate(dayObj.day)"
+                  [class.week-start]="dayIndex === 0"
+                  [class.week-end]="dayIndex === 6">
+                <div *ngIf="dayObj.day">{{ dayObj.day | date: 'd' }}</div>
+                <div *ngIf="!dayObj.day" class="disabled-day">-</div>
+              </th>
+            </ng-container>
+          </ng-container>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let ligne of filteredLignes">
+          <td class="fixed-column">{{ ligne.nom }}</td>
+
+          <!-- Month View Content -->
+          <ng-container *ngIf="viewType === 'month'">
+            <ng-container *ngFor="let week of displayedDates2">
+              <ng-container *ngFor="let dayObj of week; let dayIndex = index">
+                <td class="text-center"
+                    [class.current-day]="dayObj.day && isCurrentDate(dayObj.day)"
+                    [class.other-month]="!dayObj.day"
+                    [class.week-start]="dayIndex === 0"
+                    [class.week-end]="dayIndex === 6"
+                    [class.drop-highlight]="dayObj.day && dragOverCell === getCellKey(ligne, dayObj.day)"
+                    (dragover)="$event.preventDefault(); dayObj.day && onDragOverCell(ligne, dayObj.day)"
+                    (dragleave)="onDragLeaveCell()"
+                    (drop)="dayObj.day && onDropOrderDayView(ligne, dayObj.day, '00:00-01:00', $event)">
+                  <ng-container *ngIf="dayObj.day">
+                    <ng-container *ngFor="let ordre of getOrdersForDayAndLigne(ligne, dayObj.day)">
+                      <div class="order-card small-card" 
+                           [ngStyle]="{'background-color': ordre._cardColor, 'color': '#1A1A1A', 'min-width': '80px', 'position': 'relative'}"
+                           draggable="true"
+                           (dragstart)="onDragStartOrdre(ordre, $event)"
+                           (dragend)="onDragEndOrdre()">
+                        <span class="resize-handle left"
+      *ngIf="shouldRenderOrderCard(ordre, ligne, dayObj.day, '00:00-01:00')"
+      (mousedown)="onResizeStart($event, ordre, 'start')"
+      title="Ajuster le début de la tâche">
+  <span class="handle-grip"></span>
+</span>
+<span class="resize-handle right"
+      *ngIf="isOrderEndInCell(ordre, ligne, dayObj.day, '00:00-01:00')"
+      (mousedown)="onResizeStart($event, ordre, 'end')"
+      title="Ajuster la fin de la tâche">
+  <span class="handle-grip"></span>
+</span>
+                        {{ ordre.nom }} 
+                        {{ ordre.produit?.nom }} 
+                        Quantité : {{ ordre.quantite }}
+                      </div>
+                    </ng-container>
+                  </ng-container>
+                </td>
+              </ng-container>
+            </ng-container>
+          </ng-container>
+
+          <!-- Week View Content -->
+          <ng-container *ngIf="viewType === 'week'">
+            <ng-container *ngFor="let date of displayedDates; let dateIdx = index">
+              <td class="text-center"
+                  (dragover)="onDragOverCell(ligne, date, undefined, $event)"
+                  (dragleave)="onDragLeaveCell()"
+                  (drop)="onDropOrderDayView(ligne, date, '00:00-01:00', $event)"
+                  [class.drag-over]="dragOverCell === getCellKey(ligne, date)"
+                  [class.current-day]="isCurrentDate(date)">
+                <ng-container *ngFor="let ordre of getOrdersForDayAndLigne(ligne, date)">
+                  <div class="order-card small-card" 
+                    [ngStyle]="{'background-color': ordre._cardColor, 'color': '#1A1A1A', 'min-width': '80px', 'position': 'relative'}"
+                    draggable="true"
+                    (dragstart)="onDragStartOrdre(ordre, $event)"
+                    (dragend)="onDragEndOrdre()">
+                    <span class="resize-handle left"
+                      *ngIf="shouldRenderOrderCard(ordre, ligne, date, '00:00-01:00')"
+                      (mousedown)="onResizeStart($event, ordre, 'start')"
+                      title="Ajuster le début de la tâche">
+                      <span class="handle-grip"></span>
+                    </span>
+                    <span class="resize-handle right"
+                      *ngIf="isOrderEndInCell(ordre, ligne, date, '00:00-01:00')"
+                      (mousedown)="onResizeStart($event, ordre, 'end')"
+                      title="Ajuster la fin de la tâche">
+                      <span class="handle-grip"></span>
+                    </span>
+                    {{ ordre.nom }} 
+                    {{ ordre.produit?.nom }} 
+                    Quantité : {{ ordre.quantite }}
+                  </div>
+                </ng-container>
+              </td>
+            </ng-container>
+          </ng-container>
+
+          <!-- Day View Content -->
+          <ng-container *ngIf="viewType === 'day'">
+            <ng-container *ngFor="let hour of hours; let hourIdx = index">
+              <td class="text-center"
+                  [class.current-hour]="isCurrentHour(hour)"
+                  [class.drop-highlight]="currentDate && dragOverCell === getCellKey(ligne, currentDate, hour)"
+                  [attr.data-hour]="hourIdx"
+                  (dragover)="$event.preventDefault(); onDragOverCell(ligne, currentDate, hour, $event)"
+                  (dragleave)="onDragLeaveCell()"
+                  (drop)="onDropOrderDayView(ligne, currentDate, hour, $event)">
+                <ng-container *ngIf="dayViewPlannedOrdres && dayViewPlannedOrdres[getCellKey(ligne, currentDate, hour)] as ordre">
+                  <div class="order-card small-card" 
+                       [ngStyle]="{'background-color': ordre._cardColor, 'color': '#1A1A1A', 'min-width': '80px', 'position': 'relative'}"
+                       draggable="true"
+                       (dragstart)="onDragStartOrdre(ordre, $event)"
+                       (dragend)="onDragEndOrdre()">
+                    <span class="resize-handle left"
+      *ngIf="getOrderStartHour(ordre) === hourIdx"
+      (mousedown)="onResizeStartDayView($event, ordre, 'start', ligne, currentDate, hourIdx)"
+      title="Ajuster le début">
+  <span class="handle-grip"></span>
+</span>
+<span class="resize-handle right"
+      *ngIf="getOrderColspan(ordre) + getOrderStartHour(ordre) - 1 === hourIdx"
+      (mousedown)="onResizeStartDayView($event, ordre, 'end', ligne, currentDate, hourIdx)"
+      title="Ajuster la fin">
+  <span class="handle-grip"></span>
+</span>
+                    {{ ordre.nom }} 
+                    {{ ordre.produit?.nom }} 
+                    Quantité : {{ ordre.quantite }}
+                  </div>
+                </ng-container>
+              </td>
+            </ng-container>
+          </ng-container>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

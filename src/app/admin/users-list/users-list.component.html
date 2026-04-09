@@ -28,9 +28,10 @@
               </button>
               <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton" style="cursor: pointer;">
                 <li><a class="dropdown-item"  (click)="selectedRole = ''; filterUsersByRole()">Tous</a></li>
-                <li><a class="dropdown-item"  (click)="selectedRole = 'Manager'; filterUsersByRole()">Manager</a></li>
-                <li><a class="dropdown-item"  (click)="selectedRole = 'Opérateur de production'; filterUsersByRole()">Opérateur de production</a></li>
-                <li><a class="dropdown-item"  (click)="selectedRole = 'Chef de production'; filterUsersByRole()">Chef de production</a></li>
+                <li><a class="dropdown-item"  (click)="selectedRole = 'admin'; filterUsersByRole()">Admin</a></li>
+                <li><a class="dropdown-item"  (click)="selectedRole = 'responsable de production'; filterUsersByRole()">Responsable de production</a></li>
+                <li><a class="dropdown-item"  (click)="selectedRole = 'operateur de production'; filterUsersByRole()">Opérateur de production</a></li>
+                <li><a class="dropdown-item"  (click)="selectedRole = 'technicien'; filterUsersByRole()">Technicien</a></li>
               </ul>
             </div>
           </th>
@@ -86,10 +87,10 @@
         <div class="mb-3">
           <label for="role" class="form-label"><i class="bi bi-person-badge"></i> Rôle</label>
           <select id="role" class="form-select" [(ngModel)]="currentUser.role" >
-            <option value="Manager">Manager</option>
-            <option value="Utilisateur">Utilisateur</option>
-            <option value="Opérateur de production">Opérateur de production</option>
-            <option value="Chef de production">Chef de production</option>
+            <option value="admin">Admin</option>
+            <option value="responsable de production">Responsable de production</option>
+            <option value="operateur de production">Opérateur de production</option>
+            <option value="technicien">Technicien</option>
           </select>
         </div>
       </div>

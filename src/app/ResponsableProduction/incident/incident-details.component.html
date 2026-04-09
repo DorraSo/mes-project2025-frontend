@@ -1,0 +1,94 @@
+<div class="container mt-5" *ngIf="!loading && incident">
+  <div class="card border-1 shadow-sm">
+    <div class="card-header bg-dark text-white d-flex align-items-center">
+      <i class="bi bi-clipboard-check-fill me-3 fs-4"></i>
+      <h3 class="mb-0 fs-5">Fiche Incident – Détails</h3>
+    </div>
+
+    <div class="card-body px-4 py-5">
+      <div class="row mb-4">
+        <!-- Informations générales -->
+        <div class="col-md-6">
+          <h5 class="text-dark mb-3 border-bottom pb-1"><i class="bi bi-info-square-fill me-2"></i> Informations générales</h5>
+          <ul class="list-group list-group-flush small">
+            <li class="list-group-item"><strong>Titre :</strong> {{ incident.titre || '-' }}</li>
+            <li class="list-group-item"><strong>Description :</strong> {{ incident.description || '-' }}</li>
+            <li class="list-group-item"><strong>Type :</strong> {{ incident.type || '-' }}</li>
+            <li class="list-group-item">
+              <strong>Priorité :</strong>
+              <span [ngClass]="incident.prioriteDemande ? 'text-danger fw-bold' : 'text-success'">
+                {{ incident.prioriteDemande ? 'Haute' : 'Normale' }}
+              </span>
+            </li>
+            <li class="list-group-item"><strong>Statut :</strong> {{ incident.statut || '-' }}</li>
+            <li class="list-group-item"><strong>Date de création :</strong> {{ incident.dateCreation ? (incident.dateCreation | date:'dd/MM/yyyy HH:mm') : '-' }}</li>
+          </ul>
+        </div>
+
+        <!-- Détails spécifiques -->
+        <div class="col-md-6">
+          <h5 class="text-dark mb-3 border-bottom pb-1"><i class="bi bi-sliders me-2"></i> Détails spécifiques</h5>
+
+          <!-- Panne -->
+          <ng-container *ngIf="isPanne()">
+            <div class="alert alert-warning d-flex align-items-center py-2">
+              <i class="bi bi-tools me-2"></i> <strong>Panne technique</strong>
+            </div>
+            <ul class="list-group list-group-flush small">
+              <li class="list-group-item"><strong>Ligne de production :</strong> {{ incident.ligneProduction || '-' }}</li>
+              <li class="list-group-item"><strong>Machine :</strong> {{ incident.machine || '-' }}</li>
+            </ul>
+          </ng-container>
+
+          <!-- Accident -->
+          <ng-container *ngIf="isAccident()">
+            <div class="alert alert-danger d-flex align-items-center py-2">
+              <i class="bi bi-exclamation-triangle me-2"></i> <strong>Accident</strong>
+            </div>
+            <ul class="list-group list-group-flush small">
+              <li class="list-group-item"><strong>Lieu :</strong> {{ incident.lieu || '-' }}</li>
+              <li class="list-group-item"><strong>Nature :</strong> {{ incident.nature || '-' }}</li>
+              <li class="list-group-item"><strong>Intervention médicale :</strong> {{ incident.interventionMedicale ? 'Oui' : 'Non' }}</li>
+              <li class="list-group-item"><strong>Évacuation d'urgence :</strong> {{ incident.evacuationUrgence ? 'Oui' : 'Non' }}</li>
+              <li class="list-group-item"><strong>Nombre de victimes :</strong> {{ incident.nbVictimes ?? '-' }}</li>
+              <li class="list-group-item"><strong>Gravité :</strong> {{ incident.gravite || '-' }}</li>
+            </ul>
+          </ng-container>
+
+          <!-- Feu -->
+          <ng-container *ngIf="isFeu()">
+            <div class="alert alert-dark d-flex align-items-center py-2">
+              <i class="bi bi-fire me-2"></i> <strong>Incendie</strong>
+            </div>
+            <ul class="list-group list-group-flush small">
+              <li class="list-group-item"><strong>Zone :</strong> {{ incident.zone || '-' }}</li>
+              <li class="list-group-item"><strong>Cause probable :</strong> {{ incident.causeProbable || '-' }}</li>
+              <li class="list-group-item"><strong>Alarme déclenchée :</strong> {{ incident.alarmeDeclenchee ? 'Oui' : 'Non' }}</li>
+              <li class="list-group-item"><strong>Intervention pompiers :</strong> {{ incident.interventionPompiers ? 'Oui' : 'Non' }}</li>
+              <li class="list-group-item"><strong>Arrêt production :</strong> {{ incident.arretProduction ? 'Oui' : 'Non' }}</li>
+              <li class="list-group-item"><strong>Niveau des dégâts :</strong> {{ incident.niveauDegats || '-' }}</li>
+            </ul>
+          </ng-container>
+        </div>
+      </div>
+
+      <div class="text-end">
+        <button class="btn btn-outline-secondary" (click)="goBack()">
+          <i class="bi bi-arrow-left-circle me-2"></i>Retour à la liste
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Loading Spinner -->
+<div *ngIf="loading" class="text-center mt-5">
+  <div class="spinner-border text-secondary" role="status">
+    <span class="visually-hidden">Chargement...</span>
+  </div>
+</div>
+
+<!-- Error -->
+<div *ngIf="error" class="alert alert-danger mt-4 text-center">
+  <i class="bi bi-x-octagon me-2"></i>{{ error }}
+</div>

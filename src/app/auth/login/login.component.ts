@@ -38,18 +38,19 @@ export class LoginComponent {
           if (user?.role) {
             const role = user.role.toLowerCase();
             switch (role) {
-              case 'manager':
+              case 'admin':
                 this.router.navigate(['/admin/accueil']);
                 break;
-              case 'opérateur de production':
-                this.router.navigate(['/Operateur-production/machines']);
+              case 'operateur de production':
+                this.router.navigate(['/Operateur-production']);
                 break;
-              case 'chef de production':
-                this.router.navigate(['/Responsable-production/taches']);
+              case 'responsable de production':
+                this.router.navigate(['/Responsable-production']);
                 break;
-              default:
-                this.router.navigate(['/admin/accueil']); // Default route
+              case 'technicien':
+                this.router.navigate(['/Technicien/accueil']);
                 break;
+            
             }
           } else {
             this.router.navigate(['/admin/accueil']); // Fallback route

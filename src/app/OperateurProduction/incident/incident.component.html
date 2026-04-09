@@ -1,0 +1,506 @@
+<div class="container mt-4">
+  
+
+  <!-- Add Incident Modal -->
+  <div class="modal fade show d-block" tabindex="-1" *ngIf="isAdding" style="background: rgba(0,0,0,0.3);">
+    <div class="modal-dialog modal-xl">
+      <div class="modal-content">
+        <form (ngSubmit)="submitAddIncident()">
+          <div class="modal-header">
+            <h5 class="modal-title">Déclaration d'un incident</h5>
+            <button type="button" class="btn-close" (click)="cancelAddIncident()"></button>
+          </div>
+          <div class="modal-body">
+            <!-- Type selector always shown first -->
+            <div class="mb-3">
+              <label class="form-label">Type *</label>
+              <select class="form-select" [(ngModel)]="newIncident.type" name="type" required>
+                <option value="">Sélectionner</option>
+                <option value="PANNE">Panne</option>
+                <option value="ACCIDENTS">Accident</option>
+                <option value="UN_FEU">Feu</option>
+                <option value="AUTRE">Autre</option>
+              </select>
+            </div>
+
+            <!-- Show rest of form only if type is chosen -->
+            <ng-container *ngIf="newIncident.type">
+              <div class="row">
+                <!-- Left column: Common fields -->
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label class="form-label">Titre *</label>
+                    <input class="form-control" [(ngModel)]="newIncident.titre" name="titre" required placeholder="Ex: Panne machine A" />
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">Description *</label>
+                    <textarea class="form-control" [(ngModel)]="newIncident.description" name="description" required placeholder="Décrivez l'incident..."></textarea>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">Priorité</label>
+                    <div>
+                      <input type="radio" [(ngModel)]="newIncident.prioriteDemande" [value]="true" name="prioriteDemande" id="prioH" />
+                      <label for="prioH" class="me-3">Haute</label>
+                      <input type="radio" [(ngModel)]="newIncident.prioriteDemande" [value]="false" name="prioriteDemande" id="prioN" />
+                      <label for="prioN">Normale</label>
+                    </div>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">Responsable *</label>
+                    <select class="form-select" [(ngModel)]="selectedResponsableId" name="responsable" required>
+                      <option [ngValue]="null">Sélectionner le responsable</option>
+                      <option *ngFor="let responsable of responsables" [ngValue]="responsable.id">
+                        {{ responsable.nom }} {{ responsable.prenom }} 
+                      </option>
+                    </select>
+                  </div>
+                </div>
+                <!-- Right column: Type-specific fields -->
+                <div class="col-md-6">
+                  <h5 class="mb-3 mt-1 text-primary">Détails spécifiques</h5>
+                  <ng-container [ngSwitch]="newIncident.type">
+                    <!-- PANNE -->
+                    <div *ngSwitchCase="'PANNE'">
+                      <div class="mb-3">
+  <label class="form-label">Ligne de production *</label>
+  <select class="form-select" [(ngModel)]="selectedLigneId" name="ligneProduction" (ngModelChange)="onLigneSelected($event)" required>
+  <option [ngValue]="null">Sélectionner la ligne</option>
+  <option *ngFor="let ligne of lignesDeProduction" [ngValue]="ligne.id">{{ ligne.nom }}</option>
+</select>
+</div>
+<div class="mb-3" *ngIf="selectedLigneId">
+  <label class="form-label">Machine *</label>
+  <select class="form-select" [(ngModel)]="newIncident.machine" name="machine" (ngModelChange)="onMachineSelected($event)" required>
+  <option [ngValue]="null">Sélectionner la machine</option>
+  <option *ngFor="let machine of machines" [ngValue]="machine.id">{{ machine.nom }}</option>
+</select>
+</div>
+                    </div>
+                    <!-- ACCIDENT -->
+                    <div *ngSwitchCase="'ACCIDENTS'">
+                      <div class="mb-3">
+                        <label class="form-label">Lieu</label>
+                        <input class="form-control" [(ngModel)]="newIncident.lieu" name="lieu" placeholder="Ex: Atelier 3" />
+                      </div>
+                      <div class="mb-3">
+                        <label class="form-label">Nature</label>
+                        <input class="form-control" [(ngModel)]="newIncident.nature" name="nature" placeholder="Ex: Chute, Brûlure..." />
+                      </div>
+                      <div class="mb-3">
+                        <label class="form-label">Intervention médicale</label>
+                        <select class="form-select" [(ngModel)]="newIncident.interventionMedicale" name="interventionMedicale">
+                          <option [ngValue]="true">Oui</option>
+                          <option [ngValue]="false">Non</option>
+                        </select>
+                      </div>
+                      <div class="mb-3">
+                        <label class="form-label">Evacuation d'urgence</label>
+                        <select class="form-select" [(ngModel)]="newIncident.evacuationUrgence" name="evacuationUrgence">
+                          <option [ngValue]="true">Oui</option>
+                          <option [ngValue]="false">Non</option>
+                        </select>
+                      </div>
+                      <div class="mb-3">
+                        <label class="form-label">Nombre de victimes</label>
+                        <input type="number" class="form-control" [(ngModel)]="newIncident.nbVictimes" name="nbVictimes" min="0" />
+                      </div>
+                      <div class="mb-3">
+                        <label class="form-label">Gravité</label>
+                        <input class="form-control" [(ngModel)]="newIncident.gravite" name="gravite" placeholder="Légère, Moyenne, Grave" />
+                      </div>
+                    </div>
+                    <!-- FEU -->
+                    <div *ngSwitchCase="'UN_FEU'">
+                      <div class="mb-3">
+                        <label class="form-label">Zone</label>
+                        <input class="form-control" [(ngModel)]="newIncident.zone" name="zone" placeholder="Zone précise de l'usine" />
+                      </div>
+                      <div class="mb-3">
+                        <label class="form-label">Cause probable</label>
+                        <input class="form-control" [(ngModel)]="newIncident.causeProbable" name="causeProbable" placeholder="Ex: Court-circuit" />
+                      </div>
+                      <div class="mb-3">
+                        <label class="form-label">Alarme déclenchée</label>
+                        <select class="form-select" [(ngModel)]="newIncident.alarmeDeclenchee" name="alarmeDeclenchee">
+                          <option [ngValue]="true">Oui</option>
+                          <option [ngValue]="false">Non</option>
+                        </select>
+                      </div>
+                      <div class="mb-3">
+                        <label class="form-label">Intervention pompiers</label>
+                        <select class="form-select" [(ngModel)]="newIncident.interventionPompiers" name="interventionPompiers">
+                          <option [ngValue]="true">Oui</option>
+                          <option [ngValue]="false">Non</option>
+                        </select>
+                      </div>
+                      <div class="mb-3">
+                        <label class="form-label">Arrêt production</label>
+                        <select class="form-select" [(ngModel)]="newIncident.arretProduction" name="arretProduction">
+                          <option [ngValue]="true">Oui</option>
+                          <option [ngValue]="false">Non</option>
+                        </select>
+                      </div>
+                      <div class="mb-3">
+                        <label class="form-label">Niveau dégâts</label>
+                        <input class="form-control" [(ngModel)]="newIncident.niveauDegats" name="niveauDegats" placeholder="Mineur, Modéré, Sévère, Perte totale" />
+                      </div>
+                    </div>
+                  </ng-container>
+                  <div class="text-danger" *ngIf="addError">{{ addError }}</div>
+                  <div class="text-success" *ngIf="addSuccess">{{ addSuccess }}</div>
+                </div>
+              </div>
+            </ng-container>
+          </div>
+          <div class="modal-footer">
+            <button type="submit" class="btn btn-success">Déclarer</button>
+            <button type="button" class="btn btn-secondary" (click)="cancelAddIncident()">Annuler</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-header">
+    <h2>
+      <i class="bi bi-exclamation-circle-fill me-2"></i>
+      Gestion des Incidents
+    </h2>
+    <div class="header-actions">
+      <span class="header-subtitle">Suivez et gérez les incidents</span>
+    </div>
+  </div>
+   <!-- Add Incident Button -->
+   <div style="margin-bottom: 1rem;">
+    <button class="btn btn-primary" (click)="startAddIncident()" *ngIf="!isAdding">
+      <i class="bi bi-megaphone me-2"></i>Déclarer un incident
+    </button>
+  </div>
+
+  <!-- Filters Section -->
+  <div class="filters-section">
+    <div class="filters-header d-flex align-items-center justify-content-between">
+      <div class="d-flex align-items-center">
+        <i class="bi bi-funnel-fill me-2"></i>
+        <h2 class="mb-0 me-2">Filtres</h2>
+      </div>
+      <button type="button" class="btn p-0 border-0 bg-transparent" (click)="filtersOpen = !filtersOpen" aria-label="Afficher/Masquer les filtres">
+        <i class="bi" [ngClass]="filtersOpen ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+      </button>
+    </div>
+    <div class="filters-group" *ngIf="filtersOpen">
+      <!-- Date de création Filters (inline with other filters) -->
+      <div class="d-flex flex-wrap gap-2 align-items-end mb-2">
+        <div class="filter-item">
+          <label class="form-label mb-1">Date spécifique</label>
+          <input type="date" class="form-control" [(ngModel)]="filterDate" (ngModelChange)="applyFilters()" name="filterDate" />
+        </div>
+        <div class="filter-item">
+          <label class="form-label mb-1">Date début</label>
+          <input type="date" class="form-control" [(ngModel)]="filterStartDate" (ngModelChange)="applyFilters()" name="filterStartDate" />
+        </div>
+        <div class="filter-item">
+          <label class="form-label mb-1">Date fin</label>
+          <input type="date" class="form-control" [(ngModel)]="filterEndDate" (ngModelChange)="applyFilters()" name="filterEndDate" />
+        </div>
+      </div>
+      <!-- Title Filter -->
+      <div class="search-box">
+        <i class="bi bi-search"></i>
+        <input type="text" [(ngModel)]="filterTitle" (ngModelChange)="applyFilters()" placeholder="Filtrer par titre..." />
+      </div>
+      <!-- Search Box -->
+      <div class="search-box">
+        <i class="bi bi-search"></i>
+        <input type="text" 
+               [(ngModel)]="filterTitle" 
+               (ngModelChange)="applyFilters()"
+               placeholder="Rechercher un incident..."
+               class="form-control">
+      </div>
+
+      <!-- Type Filter -->
+      <div class="filter-item">
+        <i class="bi bi-tag-fill filter-icon"></i>
+        <select class="form-select type-select" 
+                [(ngModel)]="selectedType" 
+                (ngModelChange)="applyFilters()">
+          <option value="">Tous les types</option>
+          <option value="PANNE">Panne</option>
+          <option value="ACCIDENTS">Accident</option>
+          <option value="UN_FEU">Feu</option>
+          <option value="AUTRE">Autre</option>
+        </select>
+      </div>
+
+      <!-- Priority Filter -->
+      <div class="filter-item">
+        <i class="bi bi-exclamation-diamond-fill filter-icon"></i>
+        <select class="form-select priority-select" 
+                [(ngModel)]="selectedPriority" 
+                (ngModelChange)="applyFilters()">
+          <option value="">Toutes les priorités</option>
+          <option value="true">Haute</option>
+          <option value="false">Normale</option>
+        </select>
+      </div>
+
+      <!-- Status Filter -->
+      <div class="filter-item">
+        <i class="bi bi-check-circle-fill filter-icon"></i>
+        <select class="form-select status-select" 
+                [(ngModel)]="selectedStatus" 
+                (ngModelChange)="applyFilters()">
+          <option value="">Tous les statuts</option>
+          <option value="ENATTENTE">En attente</option>
+          <option value="ENCOURS">En cours</option>
+          <option value="TRAITEE">Traitée</option>
+          <option value="REJETEE" >Rejetée</option>
+        </select>
+      </div>
+
+      <!-- Reset Filters -->
+      <button class="btn btn-outline-secondary" (click)="resetFilters()">
+        <i class="bi bi-arrow-counterclockwise"></i>
+        <span>Réinitialiser</span>
+      </button>
+    </div>
+  </div>
+  
+  <div class="table-responsive-wrapper">
+    <table class="table table-bordered table-striped">
+      <thead class="table-light">
+        <tr>
+          <th>Type</th>
+          <th>Titre</th>
+          <th>Priorité</th>
+          <th>Statut</th>
+          <th>Date de déclaration</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let incident of filteredIncidents">
+  <!-- Delete Confirmation or Normal Row -->
+  <ng-container *ngIf="deleteIncidentId === incident.id; else normalRow">
+    <td colspan="4">
+      <div class="d-flex align-items-center justify-content-between">
+        <span>Confirmer la suppression de l'incident : <strong>{{ incident.titre }}</strong> ?</span>
+        <span>
+          <button class="btn btn-danger btn-sm me-2" (click)="submitDeleteIncident()">Supprimer</button>
+          <button class="btn btn-secondary btn-sm" (click)="cancelDeleteIncident()">Annuler</button>
+        </span>
+      </div>
+      <div class="text-danger" *ngIf="deleteError">{{ deleteError }}</div>
+    </td>
+  </ng-container>
+  <ng-template #normalRow>
+    <td>{{ typeLabels[incident.type] }}</td>
+    <td>{{ incident.titre}}</td>
+    <td>
+      <span class="badge priority-badge" 
+            [ngClass]="{
+              'bg-danger priority-high': incident.prioriteDemande,
+              'bg-success priority-normal': !incident.prioriteDemande
+            }">
+        <i class="bi" [ngClass]="{
+          'bi-exclamation-triangle-fill': incident.prioriteDemande,
+          'bi-shield-check': !incident.prioriteDemande
+        }"></i>
+        {{ incident.prioriteDemande ? 'Haute' : 'Normale' }}
+      </span>
+    </td>
+    <td>
+      <span class="badge statut-badge" 
+            [ngClass]="{
+              'bg-warning': incident.statut === 'ENATTENTE',
+              'bg-primary': incident.statut === 'ENCOURS',
+              'bg-success': incident.statut === 'TRAITEE',
+              'bg-danger': incident.statut === 'REJETEE'
+            }" 
+            [attr.title]="'Statut: ' + incident.statut">
+        <i class="bi" 
+           [ngClass]="{
+             'bi-hourglass-split': incident.statut === 'ENATTENTE',
+             'bi-arrow-repeat': incident.statut === 'ENCOURS',
+             'bi-check-circle-fill': incident.statut === 'TRAITEE',
+             'bi-x-circle-fill': incident.statut === 'REJETEE'
+           }"></i>
+        {{ statutLabels[incident.statut] }}
+      </span>
+    </td>
+    <td>
+      {{ incident.dateCreation ? (incident.dateCreation | date:'dd/MM/yyyy HH:mm') : '-' }}
+    </td>
+    <td>
+      <div class="d-flex align-items-center gap-2">
+        <button class="btn btn-primary btn-sm d-flex align-items-center" (click)="viewDetails(incident)" title="Voir les détails">
+          <i class="bi bi-eye me-1"></i> 
+        </button>
+        <button class="btn btn-outline-primary btn-sm d-flex align-items-center" (click)="startEditIncident(incident)" title="Modifier">
+          <i class="bi bi-pencil me-1"></i> 
+        </button>
+        <button class="btn btn-outline-danger btn-sm d-flex align-items-center" (click)="confirmDeleteIncident(incident.id)" title="Supprimer">
+          <i class="bi bi-trash me-1"></i> 
+        </button>
+      </div>
+    </td>
+  </ng-template>
+</tr>
+
+<!-- Edit Incident Modal (once, at root) -->
+<div class="modal fade show d-block" tabindex="-1" *ngIf="editIncidentId !== null" style="background: rgba(0,0,0,0.3);">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content">
+      <form (ngSubmit)="submitEditIncident()">
+        <div class="modal-header">
+          <h5 class="modal-title">Modifier l'incident</h5>
+          <button type="button" class="btn-close" (click)="cancelEditIncident()"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row">
+            <!-- Left column: Common fields -->
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label class="form-label">Titre *</label>
+                <input class="form-control" [(ngModel)]="editIncident.titre" name="editTitre" required />
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Description *</label>
+                <textarea class="form-control" [(ngModel)]="editIncident.description" name="editDescription" required></textarea>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Priorité</label>
+                <div>
+                  <input type="radio" [(ngModel)]="editIncident.prioriteDemande" [value]="true" name="editPrioriteDemande" id="editPrioH" />
+                  <label for="editPrioH" class="me-3">Haute</label>
+                  <input type="radio" [(ngModel)]="editIncident.prioriteDemande" [value]="false" name="editPrioriteDemande" id="editPrioN" />
+                  <label for="editPrioN">Normale</label>
+                </div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Responsable *</label>
+                <select class="form-select" [(ngModel)]="editIncident.responsable" name="editResponsable" required>
+                  <option [ngValue]="null">Sélectionner le responsable</option>
+                  <option *ngFor="let responsable of responsables" [ngValue]="responsable">{{ responsable.nom }} {{ responsable.prenom }}</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Type *</label>
+                <input class="form-control" [value]="typeLabels[editIncident.type] || editIncident.type" name="editType" disabled />
+              </div>
+            </div>
+            <!-- Right column: Type-specific fields -->
+            <div class="col-md-6">
+              <h5 class="mb-3 mt-1 text-primary">Détails spécifiques</h5>
+              <ng-container [ngSwitch]="editIncident.type">
+                <!-- PANNE -->
+                <div *ngSwitchCase="'PANNE'">
+                  <div class="mb-3">
+                    <label class="form-label">Ligne de production *</label>
+                    <select class="form-select" [(ngModel)]="editSelectedLigneId" name="editLigneProduction" (ngModelChange)="onEditLigneSelected($event)" required>
+                      <option [ngValue]="null">Sélectionner la ligne</option>
+                      <option *ngFor="let ligne of lignesDeProduction" [ngValue]="ligne.id">{{ ligne.nom }}</option>
+                    </select>
+                  </div>
+                  <div class="mb-3" *ngIf="editSelectedLigneId">
+                    <label class="form-label">Machine *</label>
+                    <select class="form-select" [(ngModel)]="editIncident.machine" name="editMachine" (ngModelChange)="onEditMachineSelected($event)" required>
+                      <option [ngValue]="null">Sélectionner la machine</option>
+                      <option *ngFor="let machine of editMachines" [ngValue]="machine.id">{{ machine.nom }}</option>
+                    </select>
+                  </div>
+                </div>
+                <!-- ACCIDENTS -->
+                <div *ngSwitchCase="'ACCIDENTS'">
+                  <div class="mb-3">
+                    <label class="form-label">Lieu</label>
+                    <input class="form-control" [(ngModel)]="editIncident.lieu" name="editLieu" />
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">Nature</label>
+                    <input class="form-control" [(ngModel)]="editIncident.nature" name="editNature" />
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">Intervention médicale</label>
+                    <select class="form-select" [(ngModel)]="editIncident.interventionMedicale" name="editInterventionMedicale">
+                      <option [ngValue]="true">Oui</option>
+                      <option [ngValue]="false">Non</option>
+                    </select>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">Évacuation d'urgence</label>
+                    <select class="form-select" [(ngModel)]="editIncident.evacuationUrgence" name="editEvacuationUrgence">
+                      <option [ngValue]="true">Oui</option>
+                      <option [ngValue]="false">Non</option>
+                    </select>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">Nombre de victimes</label>
+                    <input type="number" class="form-control" [(ngModel)]="editIncident.nbVictimes" name="editNbVictimes" min="0" />
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">Gravité</label>
+                    <input class="form-control" [(ngModel)]="editIncident.gravite" name="editGravite" placeholder="Légère, Moyenne, Grave" />
+                  </div>
+                </div>
+                <!-- FEU -->
+                <div *ngSwitchCase="'UN_FEU'">
+                  <div class="mb-3">
+                    <label class="form-label">Zone</label>
+                    <input class="form-control" [(ngModel)]="editIncident.zone" name="editZone" placeholder="Zone précise de l'usine" />
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">Cause probable</label>
+                    <input class="form-control" [(ngModel)]="editIncident.causeProbable" name="editCauseProbable" placeholder="Ex: Court-circuit" />
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">Alarme déclenchée</label>
+                    <select class="form-select" [(ngModel)]="editIncident.alarmeDeclenchee" name="editAlarmeDeclenchee">
+                      <option [ngValue]="true">Oui</option>
+                      <option [ngValue]="false">Non</option>
+                    </select>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">Intervention pompiers</label>
+                    <select class="form-select" [(ngModel)]="editIncident.interventionPompiers" name="editInterventionPompiers">
+                      <option [ngValue]="true">Oui</option>
+                      <option [ngValue]="false">Non</option>
+                    </select>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">Arrêt production</label>
+                    <select class="form-select" [(ngModel)]="editIncident.arretProduction" name="editArretProduction">
+                      <option [ngValue]="true">Oui</option>
+                      <option [ngValue]="false">Non</option>
+                    </select>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">Niveau dégâts</label>
+                    <input class="form-control" [(ngModel)]="editIncident.niveauDegats" name="editNiveauDegats" placeholder="Mineur, Modéré, Sévère, Perte totale" />
+                  </div>
+                </div>
+                <!-- AUTRE -->
+                <div *ngSwitchCase="'AUTRE'">
+                  <!-- Add any additional fields for 'AUTRE' if needed -->
+                </div>
+              </ng-container>
+            </div>
+          </div>
+          <div class="mb-2 text-danger" *ngIf="editError">{{ editError }}</div>
+          <div class="mb-2 text-success" *ngIf="editSuccess">{{ editSuccess }}</div>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-success me-2">Enregistrer</button>
+          <button type="button" class="btn btn-secondary" (click)="cancelEditIncident()">Annuler</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+
+      </tbody>
+    </table>
+  </div>
+</div>

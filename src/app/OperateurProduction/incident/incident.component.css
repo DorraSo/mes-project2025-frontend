@@ -111,6 +111,42 @@
   font-weight: 500;
 }
 
+/* Two-column form layout for modal */
+.modal-xl {
+  max-width: 1100px;
+}
+.modal-content {
+  padding: 10px 12px 10px 12px;
+}
+.modal-body .row {
+  display: flex;
+  gap: 32px;
+}
+.modal-body .col-md-6 {
+  flex: 1 1 0;
+  min-width: 0;
+}
+@media (max-width: 768px) {
+  .modal-xl {
+    max-width: 98vw;
+  }
+  .modal-body .row {
+    flex-direction: column;
+    gap: 0;
+  }
+}
+
+/* Style for details heading */
+.col-md-6 h5.text-primary {
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  border-bottom: 1.5px solid #0d6efd33;
+  padding-bottom: 6px;
+  margin-bottom: 18px !important;
+  margin-top: 2px !important;
+}
+
 /* Priority-specific Select Styles */
 .priority-select option {
   padding: 12px 16px;

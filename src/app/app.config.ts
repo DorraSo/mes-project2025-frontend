@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 import { routes } from './app.routes';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { BrowserModule } from '@angular/platform-browser';
+import { provideAnimations } from '@angular/platform-browser/animations';
 
 // Create the interceptor function
 const authInterceptorFn = (req: any, next: any) => {
@@ -21,6 +22,7 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideRouter(routes),
     provideHttpClient(withInterceptors([authInterceptorFn])),
-    importProvidersFrom(BrowserModule)
+    importProvidersFrom(BrowserModule),
+    provideAnimations()
   ]
 };

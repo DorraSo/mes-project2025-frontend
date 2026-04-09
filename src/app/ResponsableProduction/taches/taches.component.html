@@ -142,6 +142,59 @@
     </div>
   </div>
 
+  <!-- Add order selection section -->
+  <div class="order-selection-section mb-4">
+    <div class="order-selection-header">
+      <h4>
+        <i class="bi bi-clipboard-check"></i>
+        Sélection de l'ordre de production
+      </h4>
+    </div>
+    <div class="order-selection-content">
+      <div class="order-select-wrapper">
+        <select class="form-select" 
+                [(ngModel)]="selectedOrderId" 
+                (change)="onOrderChange($event)"
+                [class.has-selection]="selectedOrderId">
+          <option [ngValue]="null">Sélectionnez un ordre de production</option>
+          <option *ngFor="let order of pendingOrders" [ngValue]="order.id">
+            Ordre #{{ order.id }} - {{ order.statut }}
+          </option>
+        </select>
+        <i class="bi bi-chevron-down select-icon"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add machine selection section above the table -->
+  <div class="machines-section" *ngIf="selectedOrder">
+    <h4>Machines disponibles pour l'ordre de production #{{ selectedOrder.id }}</h4>
+    <div class="machines-list">
+      <div *ngFor="let machine of availableMachines" 
+           class="machine-card" 
+           [class.selected]="machine === selectedMachine"
+           draggable="true"
+           (dragstart)="onMachineDragStart($event, machine)"
+           [class.dragging]="isDraggingMachine === machine">
+        <div class="machine-info">
+          <i class="bi bi-cpu"></i>
+          <div class="machine-details">
+            <span class="machine-name">{{ machine.nom }}</span>
+            <span class="machine-model">{{ machine.role }}</span>
+          </div>
+        </div>
+      </div>
+      <div *ngIf="availableMachines.length === 0" class="no-machines">
+        <i class="bi bi-exclamation-circle"></i>
+        <span>Aucune machine disponible pour cette ligne de production</span>
+        <div class="debug-info" *ngIf="selectedOrder && selectedOrder.ligneDeProduction">
+          <small>Ligne de production ID: {{ selectedOrder.ligneDeProduction.id }}</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Table -->
   <div class="table-responsive-wrapper">
     <table class="table table">
       <thead>
@@ -194,7 +247,12 @@
 
       <tbody>
         <tr *ngFor="let user of filteredUsers">
-          <td class="fixed-column">{{ user.nom }} {{ user.prenom }}</td>
+          <td class="fixed-column">
+            <div class="user-info">
+              <i class="bi bi-person-circle"></i>
+              <span>{{ user.nom }} {{ user.prenom }}</span>
+            </div>
+          </td>
 
           <!-- Month View Content -->
           <ng-container *ngIf="viewType === 'month'">
@@ -205,12 +263,23 @@
                     [class.other-month]="!dayObj.day"
                     [class.week-start]="dayIndex === 0"
                     [class.week-end]="dayIndex === 6">
-                  <div *ngIf="dayObj.day && getTask(user.id, dayObj.day, '') as task"
+                  <div *ngIf="dayObj.day && user.id && getTask(user.id, dayObj.day, '') as tache"
                        draggable="true"
-                       (dragstart)="onDragStart($event, task)"
-                       [style.background-color]="task.color"
-                       class="task-cell">
-                    <div class="task-content"></div>
+                       (dragstart)="onMachineDragStart($event, tache.machine)"
+                       class="task-cell"
+                       [style.background-color]="getTaskColor(tache.id)">
+                    <div class="task-content">
+                      <div class="task-title">{{ tache.machine.nom }}</div>
+                      <div class="task-period">{{ tache.dateDebutEstime | date:'HH:mm' }} - {{ tache.dateFinEstime | date:'HH:mm' }}</div>
+                      <div class="task-status" [class]="'status-' + tache.statut.toLowerCase()">
+                        {{ tache.statut }}
+                      </div>
+                      <button class="delete-task-btn" 
+                              (click)="confirmDeleteTask(tache, $event)"
+                              title="Supprimer la tâche">
+                        <i class="bi bi-x-circle"></i>
+                      </button>
+                    </div>
                   </div>
                 </td>
               </ng-container>
@@ -222,14 +291,22 @@
             <td *ngFor="let date of displayedDates" 
                 class="text-center drop-zone"
                 [class.current-day]="isCurrentDate(date)">
-              <div *ngIf="getTask(user.id, date, '') as task"
+              <div *ngIf="user.id && getTask(user.id, date, '') as tache"
                    draggable="true"
-                   (dragstart)="onDragStart($event, task)"
-                   [style.background-color]="task.color"
-                   class="task-cell">
+                   (dragstart)="onMachineDragStart($event, tache.machine)"
+                   class="task-cell"
+                   [style.background-color]="getTaskColor(tache.id)">
                 <div class="task-content">
-                  <div class="task-title">{{ task.taskName }}</div>
-                  <div class="task-period">{{ task.period }}</div>
+                  <div class="task-title">{{ tache.machine.nom }}</div>
+                  <div class="task-period">{{ tache.dateDebutEstime | date:'HH:mm' }} - {{ tache.dateFinEstime | date:'HH:mm' }}</div>
+                  <div class="task-status" [class]="'status-' + tache.statut.toLowerCase()">
+                    {{ tache.statut }}
+                  </div>
+                  <button class="delete-task-btn" 
+                          (click)="confirmDeleteTask(tache, $event)"
+                          title="Supprimer la tâche">
+                    <i class="bi bi-x-circle"></i>
+                  </button>
                 </div>
               </div>
             </td>
@@ -237,30 +314,61 @@
 
           <!-- Day View Content -->
           <ng-container *ngIf="viewType === 'day'">
-            <td *ngFor="let hour of hours" 
+            <td *ngFor="let hour of hours; let hourIndex = index" 
                 class="text-center drop-zone"
+                [attr.data-hour]="hourIndex"
                 (dragover)="onDragOver($event, hour, user.id!)"
-                (drop)="onDrop($event, user.id!, currentDate, hour)"
+                (drop)="onMachineDrop($event, hour, user.id!)"
                 (dragend)="onDragEnd($event)"
+                [class.drag-over]="isDragOver(hour, user.id!)"
                 [class.selection-highlight]="isHourInSelection(hour)">
-              
-              <!-- Task Cell -->
-              <div *ngIf="getTask(user.id, currentDate, hour) as task"
-                   draggable="true"
-                   (dragstart)="onDragStart($event, task)"
-                   [style.background-color]="task.color"
-                   class="task-cell">
+              <div *ngIf="user.id && getTaskForHour(user.id, hour) as tache"
+                   class="task-cell"
+                   [attr.data-task-id]="tache.id"
+                   [style.background-color]="getTaskColor(tache.id)"
+                   [class.dragging]="isDraggingMachine === tache.machine"
+                   [class.resizing]="isResizing && resizingTask?.id === tache.id"
+                   [class.task-start]="isTaskStart(tache, hour)"
+                   [class.task-end]="isTaskEnd(tache, hour)">
                 <div class="task-content">
-                  <div class="task-title">{{ task.taskName }}</div>
-                  <div class="task-period">{{ task.period }}</div>
+                  <div class="task-title" *ngIf="isTaskStart(tache, hour)">{{ tache.machine.role }}</div>
+                  <div class="task-sous-title" *ngIf="isTaskStart(tache, hour)">{{ tache.machine.nom }}</div>
+                  <div class="task-period" *ngIf="isTaskStart(tache, hour)">
+                    {{ tache.dateDebutEstime | date:'HH:mm' }} - {{ tache.dateFinEstime | date:'HH:mm' }}
+                  </div>
+          
+                  <button class="delete-task-btn" 
+                          *ngIf="isTaskStart(tache, hour)"
+                          (click)="confirmDeleteTask(tache, $event)"
+                          title="Supprimer la tâche">
+                    <i class="bi bi-x-circle"></i>
+                  </button>
+                  <div class="resize-handle resize-start" 
+                       *ngIf="isTaskStart(tache, hour)"
+                       (mousedown)="onResizeStart($event, tache, 'start')"
+                       title="Redimensionner le début"></div>
+                  <div class="resize-handle resize-end"
+                       *ngIf="isTaskEnd(tache, hour)"
+                       (mousedown)="onResizeStart($event, tache, 'end')"
+                       title="Redimensionner la fin"></div>
                 </div>
               </div>
             </td>
           </ng-container>
-          
-          
         </tr>
       </tbody>
     </table>
+  </div>
+</div>
+
+<!-- Delete Confirmation Dialog -->
+<div class="delete-dialog" *ngIf="showDeleteDialog" [@fadeInOut]>
+  <div class="delete-dialog-content">
+    <h3>Confirmer la suppression</h3>
+    <p>Êtes-vous sûr de vouloir supprimer cette tâche ?</p>
+    <div class="delete-dialog-actions">
+      <button class="btn-cancel" (click)="cancelDelete()">Annuler</button>
+      <button class="btn-delete" (click)="deleteTask()">Supprimer</button>
+    </div>
   </div>
 </div>

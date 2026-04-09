@@ -24,10 +24,9 @@ export class UsersListComponent implements OnInit {
 
   // Role dropdown options
   public roleOptions: string[] = [
-    'Manager',
-    'Utilisateur',
-    'Opérateur de production',
-    'Chef de production'
+    'admin',
+    'responsable de production',
+    'operateur de production'
   ];
 
   // Filter state
@@ -58,14 +57,12 @@ export class UsersListComponent implements OnInit {
   }
 
   // Filter users based on the selected role
- public filterUsersByRole(): void {
-  if (this.selectedRole) {
-    this.filteredUsers = this.users.filter(user => 
-      user.role.toLowerCase() === this.selectedRole.toLowerCase()
-    );
-  } else {
-    this.filteredUsers = this.users;
-  }
+ public filterUsersByRole(): any[] {
+  const filtered = this.selectedRole
+    ? this.users.filter(user => user.role.toLowerCase() === this.selectedRole.toLowerCase())
+    : [...this.users];
+  this.filteredUsers = filtered;
+  return filtered;
 }
 
 
@@ -97,30 +94,37 @@ export class UsersListComponent implements OnInit {
     }
   
     if (this.isEditing) {
-      const { password, ...userData } = this.currentUser; 
+      const userToUpdate = { ...this.currentUser };
+      if (!userToUpdate.password) {
+        delete userToUpdate.password;
+      }
   
-      this.userService.updateUser(this.currentUser.id, userData).subscribe({
-        next: () => {
-          const index = this.users.findIndex(user => user.id === this.currentUser.id);
+      this.userService.updateUser(userToUpdate.id, userToUpdate).subscribe({
+        next: (updatedUser) => {
+          const index = this.users.findIndex(user => user.id === updatedUser.id);
           if (index !== -1) {
-            this.users[index] = { ...userData }; 
-            this.filterUsersByRole();
+            this.users[index] = { ...updatedUser };
+            this.filteredUsers = this.filterUsersByRole();
           }
           this.closeForm();
+          this.errorMessage = null;
         },
         error: (error) => {
-          this.errorMessage = 'Échec de la mise à jour de l\'utilisateur: ' + error.message;
+          console.error('Erreur lors de la mise à jour:', error);
+          this.errorMessage = error.error?.message || 'Échec de la mise à jour de l\'utilisateur';
         }
       });
     } else {
       this.userService.createUser(this.currentUser).subscribe({
-        next: (user) => {
-          this.users.push(user);
-          this.filterUsersByRole();
+        next: (newUser) => {
+          this.users = [...this.users, newUser];
+          this.filteredUsers = this.filterUsersByRole();
           this.closeForm();
+          this.errorMessage = null;
         },
         error: (error) => {
-          this.errorMessage = 'Échec de la création de l\'utilisateur: ' + error.message;
+          console.error('Erreur lors de la création:', error);
+          this.errorMessage = error.error?.message || 'Échec de la création de l\'utilisateur';
         }
       });
     }

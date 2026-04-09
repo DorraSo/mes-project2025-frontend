@@ -1,7 +1,12 @@
+import { LigneDeProduction } from './ligne-de-production.model';
+
 export interface Machine {
-    name: string;
-    type: string;
-    model: string;
-    brand: string;
-    serialNumber: string;
+    id?: number;
+    nom: string;
+    role: string;
+    modele: string;
+    marque: string;
+    numDeSerie: string;
+    ordre: number;
+    ligneDeProduction?: LigneDeProduction;
 }

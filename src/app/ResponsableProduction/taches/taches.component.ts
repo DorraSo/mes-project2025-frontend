@@ -2,7 +2,23 @@ import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { UserService, User } from '../../services/user.service';
-import { TaskService, Task } from '../../services/task.service';
+import { TaskService, Tache, OrdreDeProduction } from '../../services/task.service';
+import { MachineService } from '../../services/machine.service';
+import { Machine } from '../../models/machine.model';
+import { OrdreProductionService } from '../../services/ordre-production.service';
+import { trigger, transition, style, animate } from '@angular/animations';
+
+interface ResizeState {
+  task: Tache | null;
+  edge: 'start' | 'end' | null;
+  initialX: number;
+  initialStartHour: number;
+  initialEndHour: number;
+  resizeGuide: HTMLElement | null;
+  cellWidth: number;
+  snapPoints: number[];
+  selectedCells: number[];
+}
 
 @Component({
   selector: 'app-taches',
@@ -10,6 +26,17 @@ import { TaskService, Task } from '../../services/task.service';
   templateUrl: './taches.component.html', 
   styleUrls: ['./taches.component.css'],
   imports: [CommonModule, DatePipe, FormsModule],
+  animations: [
+    trigger('fadeInOut', [
+      transition(':enter', [
+        style({ opacity: 0 }),
+        animate('200ms ease-out', style({ opacity: 1 }))
+      ]),
+      transition(':leave', [
+        animate('200ms ease-in', style({ opacity: 0 }))
+      ])
+    ])
+  ]
 }) 
 export class TachesComponent implements OnInit {
   viewType: 'month' | 'week' | 'day' = 'month'; // Default view type
@@ -26,21 +53,76 @@ export class TachesComponent implements OnInit {
   private searchDebounceTime: number = 300;
 
   hours: string[] = []; // Hourly slots for day view
-  tasks: Task[] = [];
+  taches: Tache[] = [];
+  machines: Machine[] = [];
+  pendingOrders: OrdreDeProduction[] = [];
+  selectedOrder: OrdreDeProduction | null = null;
+  selectedOrderId: number | null = null;
+  availableMachines: Machine[] = [];
+  selectedMachine: Machine | null = null;
+  isDraggingMachine: Machine | null = null;
+  dragOverHour: string | null = null;
+  dragOverUserId: number | null = null;
 
   // Update these properties
-  draggedTask: any | null = null;
+  draggedTask: Tache | null = null;
   isDragging: boolean = false;
   selectionStart: string | null = null;
   selectionEnd: string | null = null;
   isExtending: boolean = false;
   selectedUserId: number | null = null;
+  selectedHour: string | null = null;
+
+  resizingTask: Tache | null = null;
+  resizeStartHour: string | null = null;
+  resizeEndHour: string | null = null;
+  isResizing: boolean = false;
+
+  private resizeState: ResizeState = {
+    task: null,
+    edge: null,
+    initialX: 0,
+    initialStartHour: 0,
+    initialEndHour: 0,
+    resizeGuide: null,
+    cellWidth: 0,
+    snapPoints: [],
+    selectedCells: []
+  };
+
+  showDeleteDialog = false;
+  taskToDelete: Tache | null = null;
+
+  // Add a map to store task colors
+  private taskColors = new Map<number, string>();
 
   constructor(
     private userService: UserService, 
     private taskService: TaskService,
+    private machineService: MachineService,
+    private ordreProductionService: OrdreProductionService,
     private cdr: ChangeDetectorRef
   ) {}
+
+  // Add method to generate random pastel color
+  private generatePastelColor(): string{
+    const hue = Math.floor(Math.random() * 360);
+    const saturation = 35 + Math.floor(Math.random() * 15); // 35–50%
+    const lightness = 70 + Math.floor(Math.random() * 10);  // 70–80%
+    return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
+  }
+  
+
+  // Add method to get or generate color for a task
+  getTaskColor(taskId: number | undefined): string {
+    if (!taskId) {
+      return 'hsl(0, 0%, 90%)'; // Default light gray color for undefined task IDs
+    }
+    if (!this.taskColors.has(taskId)) {
+      this.taskColors.set(taskId, this.generatePastelColor());
+    }
+    return this.taskColors.get(taskId)!;
+  }
 
   searchUsers(event: Event): void {
     const searchValue = (event.target as HTMLInputElement).value.toLowerCase();
@@ -91,16 +173,79 @@ export class TachesComponent implements OnInit {
 
   ngOnInit(): void {
     this.getUsers();
+    this.getMachines();
+    this.getOrders();
     this.updateDisplayedDates();
+  }
+
+  getMachines(): void {
+    this.machineService.getMachines().subscribe({
+      next: (data) => {
+        this.machines = data;
+      },
+      error: (error) => {
+        console.error('Error fetching machines:', error);
+      }
+    });
+  }
+
+  getOrders(): void {
+    // Get responsable id from localStorage
+    const userStr = localStorage.getItem('currentUser');
+    let responsableId: number | null = null;
+    if (userStr) {
+      const userObj = JSON.parse(userStr);
+      if (userObj && userObj.id) {
+        responsableId = userObj.id;
+      }
+    }
+    if (responsableId == null) {
+      console.error('No responsableId found. Cannot load orders.');
+      return;
+    }
+    this.ordreProductionService.getOrdresByResponsable(responsableId).subscribe({
+      next: (data) => {
+        // Filter orders with EN_ATTENTE status
+        this.pendingOrders = data.filter(order => order.statut === 'EN_ATTENTE');
+      },
+      error: (error) => {
+        console.error('Error fetching orders:', error);
+      }
+    });
+  }
+
+  updateAvailableMachines(): void {
+    if (!this.selectedOrder?.ligneDeProduction?.id) {
+      console.error('Cannot fetch machines: No line ID available');
+      this.availableMachines = [];
+      return;
+    }
+
+    const lineId = this.selectedOrder.ligneDeProduction.id;
+    console.log('Fetching machines for line ID:', lineId);
+
+    this.machineService.getMachinesByLigne(lineId).subscribe({
+      next: (machines) => {
+        console.log('Received machines:', machines);
+        this.availableMachines = machines;
+        this.cdr.detectChanges();
+      },
+      error: (error) => {
+        console.error('Error fetching machines for line:', error);
+        this.availableMachines = [];
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   getUsers(): void {
     this.userService.getUsers().subscribe({
       next: (data) => {
+        // Filter users with role 'operateur de production'
         this.users = data.filter(user => 
-          user.role === 'Opérateur de production'
+          user.role === 'operateur de production'
         );
-        this.filteredUsers = [...this.users]; // Initialize filtered users
+        this.filteredUsers = [...this.users];
         this.getTasks();
       },
       error: (error) => {
@@ -109,40 +254,25 @@ export class TachesComponent implements OnInit {
     });
   }
 
-  private predefinedColors = [
-    '#ff8080', // Darker red
-    '#ffb366', // Darker orange
-    '#ffff80', // Darker yellow
-    '#99ff99', // Darker green
-    '#66ffff', // Darker cyan
-    '#80b3ff', // Darker blue
-    '#9980ff', // Darker purple
-    '#ff99ff'  // Darker pink
-  ];
-
   getTasks(): void {
-    this.taskService.getTasks().subscribe({
-      next: (data: Task[]) => {
-        // Group tasks by userId to assign same color to same user
-        const userColors = new Map<number, string>();
-        
-        this.tasks = data.map(task => {
-          if (!userColors.has(task.userId)) {
-            // Assign a new color from predefinedColors for this user
-            const colorIndex = userColors.size % this.predefinedColors.length;
-            userColors.set(task.userId, this.predefinedColors[colorIndex]);
+    // Clear existing tasks first
+    this.taches = [];
+    
+    // Fetch tasks for each operator
+    this.filteredUsers.forEach(user => {
+      if (user.id) {
+        console.log(`Fetching tasks for operator ${user.id}`);
+        this.taskService.getTasksByOperator(user.id).subscribe({
+          next: (data: Tache[]) => {
+            console.log(`Received tasks for operator ${user.id}:`, data);
+            // Add tasks to the array
+            this.taches = [...this.taches, ...data];
+            this.cdr.detectChanges();
+          },
+          error: (error: Error) => {
+            console.error(`Error fetching tasks for operator ${user.id}:`, error);
           }
-          
-          return {
-            ...task,
-            color: task.color || userColors.get(task.userId)
-          };
         });
-        
-        this.cdr.detectChanges();
-      },
-      error: (error) => {
-        console.error('Error fetching tasks:', error);
       }
     });
   }
@@ -216,9 +346,12 @@ export class TachesComponent implements OnInit {
 
   generateHoursForDay(): void {
     this.hours = [];
-    for (let hour = 9; hour < 17; hour++) {
-      this.hours.push(`${hour}h-${hour + 1}h`);
+    for (let hour = 0; hour < 24; hour++) {
+      const startHour = hour.toString().padStart(2, '0');
+      const endHour = ((hour + 1) % 24).toString().padStart(2, '0');
+      this.hours.push(`${startHour}:00-${endHour}:00`);
     }
+    console.log('Generated hours:', this.hours);
   }
 
   changeDate(direction: number): void {
@@ -307,57 +440,25 @@ export class TachesComponent implements OnInit {
   }
 
   // Drag and drop process
-  getTask(userId: number | undefined, date: Date, hour: string): Task | null {
-    if (!userId || !date || !this.tasks) {
+  getTask(userId: number | undefined, date: Date, hour: string): Tache | null {
+    if (!userId || !date) {
       return null;
     }
 
-    const formattedDate = this.formatDate(date);
-
-    // For day view, check specific hour period
-    if (hour?.includes('-')) {
-      const task = this.tasks.find(task => {
-        if (!task) return false;
-        
-        const matchesUser = task.userId === userId;
-        const matchesDate = task.date === formattedDate;
-        const matchesPeriod = this.isWithinPeriod(hour, task.period);
-        
-
-        return matchesUser && matchesDate && matchesPeriod;
-      });
-
-      if (task) {
-
-        return { ...task, color: task.color || '#065bb6' };
-      }
-      return null;
-    }
-    
-    // For month/week view, get any task for that day
-    const task = this.tasks.find(task => {
-      if (!task) return false;
-      const matchesUser = task.userId === userId;
-      const matchesDate = task.date === formattedDate;
-      return matchesUser && matchesDate;
+    const task = this.taches.find(task => {
+      const taskStartDate = new Date(task.dateDebutEstime);
+      const taskEndDate = new Date(task.dateFinEstime);
+      
+      // Compare dates without time
+      const taskStartDateStr = taskStartDate.toDateString();
+      const currentDateStr = date.toDateString();
+      
+      return task.operateur.id === userId && taskStartDateStr === currentDateStr;
     });
 
-    if (task) {
-      // Use the same color assignment logic as in getTasks
-      const existingUserTask = this.tasks.find(t => t.userId === userId && t.color);
-      if (existingUserTask?.color) {
-        return { ...task, color: existingUserTask.color };
-      }
-      
-      // If no existing color, assign a new one from predefinedColors
-      const userIndex = this.tasks.filter(t => t.userId === userId).length % this.predefinedColors.length;
-      return { ...task, color: this.predefinedColors[userIndex] };
-    }
-    
-    return null;
+    return task || null;
   }
   
-
   isWithinPeriod(hour: string, period: string | undefined): boolean {
     if (!period || !hour) return false;
     
@@ -384,140 +485,89 @@ export class TachesComponent implements OnInit {
 
       return currentHour >= start && currentHour < end;
     } catch (error) {
-
       return false;
     }
   }
   
-
   formatDate(date: Date) {
     return date.toISOString().split('T')[0]; // YYYY-MM-DD
   }
 
-  onDragStart(event: DragEvent, task: Task): void {
+  onDragStart(event: DragEvent, tache: Tache) {
     if (event.dataTransfer) {
-      event.dataTransfer.effectAllowed = 'copyMove';
-      event.dataTransfer.setData('text/plain', task.id.toString());
+      event.dataTransfer.setData('text/plain', JSON.stringify(tache));
+      this.selectedUserId = tache.operateur.id || null;
+      this.isDragging = true;
     }
-    
-    this.draggedTask = { ...task }; // Create a copy of the task
-    this.isDragging = true;
-    this.isExtending = false;
-    this.selectionStart = task.period.split('-')[0];
-    this.selectionEnd = task.period.split('-')[1];
-    this.selectedUserId = task.userId;
-    
-    // Add dragging class to the source element
-    const element = event.target as HTMLElement;
-    element.classList.add('dragging');
-  }
-  
-  onDragOver(event: DragEvent, hour: string, userId: number): void {
-    event.preventDefault();
-    
-    if (!this.isDragging || !this.draggedTask) return;
-
-    // Remove drag-over class from all elements first
-    document.querySelectorAll('.drag-over').forEach(el => {
-      el.classList.remove('drag-over');
-    });
-
-    // Set the drop effect and update selection
-    if (event.dataTransfer) {
-      if (userId === this.selectedUserId) {
-        event.dataTransfer.dropEffect = 'copy';
-        this.isExtending = true;
-        this.selectionEnd = hour;
-      } else {
-        event.dataTransfer.dropEffect = 'move';
-        this.isExtending = false;
-      }
-    }
-
-    // Add visual feedback to current drop zone
-    const dropZone = event.target as HTMLElement;
-    dropZone.classList.add('drag-over');
   }
 
-  onDrop(event: DragEvent, userId: number, date: Date, hour: string): void {
+  onDragOver(event: DragEvent, hour: string, userId: number | undefined): void {
     event.preventDefault();
-    
-    if (!this.draggedTask || !this.selectionStart) return;
+    if (this.isDraggingMachine && userId) {
+      const table = document.querySelector('.table');
+      if (!table) return;
 
-    // Remove drag-over class from all elements
-    document.querySelectorAll('.drag-over').forEach(el => {
-      el.classList.remove('drag-over');
-    });
-
-    const updatedTask: Task = { ...this.draggedTask };
-
-    if (this.isExtending && this.selectionEnd) {
-      // Handle task extension
-      const startHour = parseInt(this.selectionStart.split('h')[0]);
-      const endHour = parseInt(this.selectionEnd.split('h')[0]);
-      if (!isNaN(startHour) && !isNaN(endHour)) {
-        const actualStart = Math.min(startHour, endHour);
-        const actualEnd = Math.max(startHour, endHour);
-        updatedTask.period = `${actualStart}h-${actualEnd + 1}h`;
-      }
-
-      // Update existing task
-      this.taskService.updateTask(updatedTask.id, updatedTask).subscribe({
-        next: (response) => {
-          const idx = this.tasks.findIndex(t => t.id === response.id);
-          if (idx !== -1) {
-            this.tasks[idx] = response;
-            this.cdr.detectChanges();
-          }
-        },
-        error: (error) => {
-          console.error('Error updating task:', error);
-          this.getTasks();
-        }
-      });
-    } else {
-      // Handle task copy to new user
-      const newTask: Task = { ...this.draggedTask };
-      newTask.userId = userId;
-      newTask.date = this.formatDate(date);
+      const tableRect = table.getBoundingClientRect();
+      const cellWidth = tableRect.width / 24;
       
-      // Parse the hour and set the period
-      if (hour.includes('-')) {
-        newTask.period = hour;
-      } else {
-        const hourNum = parseInt(hour);
-        if (!isNaN(hourNum)) {
-          newTask.period = `${hourNum}h-${hourNum + 1}h`;
-        }
-      }
+      // Calculate the drop position relative to the table
+      const relativeX = event.clientX - tableRect.left;
+      const hourIndex = Math.max(0, Math.min(23, Math.floor(relativeX / cellWidth)));
+      
+      // Update the drag over state with the calculated hour
+      this.dragOverHour = `${hourIndex.toString().padStart(2, '0')}:00-${(hourIndex + 1).toString().padStart(2, '0')}:00`;
+      this.dragOverUserId = userId;
+    }
+  }
 
-      // Create a copy of the task for the new user
-      this.taskService.copyTask(newTask).subscribe({
-        next: (response) => {
-          this.tasks.push(response);
+  onDrop(event: DragEvent, userId: number | undefined, date: Date, hour: string) {
+    event.preventDefault();
+    if (!this.isDraggingMachine || !this.selectedOrder || !this.availableMachines.length || !userId) return;
+
+    const user = this.users.find(u => u.id === userId);
+    const machine = this.isDraggingMachine;
+
+    if (user && machine) {
+      const [hours, minutes] = hour.split(':').map(Number);
+      const startDate = new Date(date);
+      startDate.setHours(hours, minutes, 0, 0);
+      
+      const endDate = new Date(startDate);
+      endDate.setHours(hours + 1, minutes, 0, 0);
+
+      const newTache: Tache = {
+        id: 0, // This will be set by the backend
+        operateur: user,
+        machine: machine,
+        ordreDeProduction: this.selectedOrder,
+        dateDebutEstime: startDate.toISOString(),
+        dateDebut: startDate.toISOString(),
+        dateFinEstime: endDate.toISOString(),
+        dateFin: endDate.toISOString(),
+        statut: 'EN_ATTENTE'
+      };
+
+      this.taskService.createTask(newTache).subscribe(
+        (createdTask) => {
+          this.taches.push(createdTask);
           this.cdr.detectChanges();
         },
-        error: (error) => {
-          console.error('Error copying task:', error);
+        (error) => {
+          console.error('Error creating task:', error);
         }
-      });
+      );
     }
 
-    this.resetDragState();
+    this.isDraggingMachine = null;
+    this.dragOverHour = null;
+    this.dragOverUserId = null;
   }
 
   onDragEnd(event: DragEvent): void {
-    // Remove dragging class from the source element
-    const element = event.target as HTMLElement;
-    element.classList.remove('dragging');
-
-    // Remove drag-over class from all elements
-    document.querySelectorAll('.drag-over').forEach(el => {
-      el.classList.remove('drag-over');
-    });
-
-    this.selectedUserId = null;
-    this.resetDragState();
+    this.isDraggingMachine = null;
+    this.dragOverHour = null;
+    this.dragOverUserId = null;
+    this.cdr.detectChanges();
   }
 
   resetDragState(): void {
@@ -601,5 +651,432 @@ export class TachesComponent implements OnInit {
     return date.getDate() === today.getDate() &&
            date.getMonth() === today.getMonth() &&
            date.getFullYear() === today.getFullYear();
+  }
+
+  onOrderChange(event: Event): void {
+    const select = event.target as HTMLSelectElement;
+    const selectedValue = select.value;
+    console.log('Selected value:', selectedValue);
+    
+    if (selectedValue) {
+      // Parse the value correctly - it comes as "2: 19" format
+      const orderId = parseInt(selectedValue.split(':')[1].trim());
+      console.log('Selected order ID:', orderId);
+      
+      // Get the order directly from the service
+      this.ordreProductionService.getOrdreById(orderId).subscribe({
+        next: (order) => {
+          console.log('Retrieved order:', order);
+          this.selectedOrder = order;
+          
+          // Check if order and its properties exist
+          if (order && order.ligneDeProduction && order.ligneDeProduction.id) {
+            console.log('Order has production line:', order.ligneDeProduction);
+            this.updateAvailableMachines();
+          } else {
+            console.error('Selected order has no production line or production line has no ID');
+            this.availableMachines = [];
+          }
+          this.getTasks();
+        },
+        error: (error) => {
+          console.error('Error fetching order:', error);
+          this.selectedOrder = null;
+          this.availableMachines = [];
+        }
+      });
+    } else {
+      this.selectedOrder = null;
+      this.availableMachines = [];
+      this.taches = [];
+    }
+  }
+
+  onMachineDragStart(event: DragEvent, machine: Machine): void {
+    if (!event.dataTransfer) return;
+    event.dataTransfer.setData('machine', JSON.stringify(machine));
+    this.isDraggingMachine = machine;
+  }
+
+  onMachineDrop(event: DragEvent, hour: string, userId: number): void {
+    event.preventDefault();
+    if (!event.dataTransfer || !this.isDraggingMachine) return;
+
+    const machineData = event.dataTransfer.getData('machine');
+    if (!machineData) return;
+
+    const machine: Machine = JSON.parse(machineData);
+    
+    // Parse the hour string correctly from format "HH:00-HH:00"
+    const [startTime] = hour.split('-');
+    const startHour = parseInt(startTime.split(':')[0]);
+    
+    const user = this.users.find(u => u.id === userId);
+    
+    if (!user || !this.selectedOrder) {
+      console.error('Cannot create task: Missing user or order');
+      return;
+    }
+
+    // Get the table element to calculate cell width
+    const table = document.querySelector('.table');
+    if (!table) return;
+    
+    const tableRect = table.getBoundingClientRect();
+    const cellWidth = tableRect.width / 24;
+
+    // Calculate the drop position relative to the table
+    const relativeX = event.clientX - tableRect.left;
+    const hourIndex = Math.max(0, Math.min(23, Math.floor(relativeX / cellWidth)));
+
+    // Create start and end dates using the calculated hour
+    const startDate = new Date(this.currentDate);
+    startDate.setHours(hourIndex, 0, 0, 0);
+    
+    const endDate = new Date(this.currentDate);
+    endDate.setHours(hourIndex + 1, 0, 0, 0);
+
+    // Format dates for LocalDateTime (YYYY-MM-DDTHH:mm:ss)
+    const formatDateForBackend = (date: Date): string => {
+      return date.toISOString().slice(0, 19); // Remove milliseconds and timezone
+    };
+
+    const newTask: Tache = {
+      id: 0,
+      operateur: user,
+      machine: machine,
+      ordreDeProduction: this.selectedOrder,
+      dateDebutEstime: formatDateForBackend(startDate),
+      dateDebut: formatDateForBackend(startDate),
+      dateFinEstime: formatDateForBackend(endDate),
+      dateFin: formatDateForBackend(endDate),
+      statut: 'EN_ATTENTE'
+    };
+
+    this.taskService.createTask(newTask).subscribe({
+      next: (createdTask) => {
+        this.taches.unshift(createdTask);
+        this.cdr.detectChanges();
+      },
+      error: (error) => {
+        console.error('Error creating task:', error);
+      }
+    });
+
+    this.isDraggingMachine = null;
+    this.dragOverHour = null;
+    this.dragOverUserId = null;
+  }
+
+  isDragOver(hour: string, userId: number): boolean {
+    return this.isDraggingMachine !== null && 
+           this.dragOverHour === hour && 
+           this.dragOverUserId === userId;
+  }
+
+  getTaskForHour(userId: number, hour: string): Tache | null {
+    if (!userId || !hour) return null;
+
+    // Parse the hour string in format "HH:00-HH:00"
+    const [startTime] = hour.split('-');
+    const cellHour = parseInt(startTime.split(':')[0]);
+
+    // Find tasks for this operator
+    const operatorTasks = this.taches.filter(task => task.operateur.id === userId);
+
+    const task = operatorTasks.find(task => {
+      const taskStartDate = new Date(task.dateDebutEstime);
+      const taskEndDate = new Date(task.dateFinEstime);
+      
+      // Compare dates without time
+      const taskStartDateStr = taskStartDate.toDateString();
+      const currentDateStr = this.currentDate.toDateString();
+      
+      if (taskStartDateStr !== currentDateStr) return false;
+      
+      const taskStartHour = taskStartDate.getHours();
+      const taskEndHour = taskEndDate.getHours();
+      
+      // Show task in all cells it spans
+      return cellHour >= taskStartHour && cellHour < taskEndHour;
+    });
+
+    return task || null;
+  }
+
+  onResizeStart(event: MouseEvent, task: Tache, edge: 'start' | 'end'): void {
+    event.preventDefault();
+    event.stopPropagation();
+
+    const table = document.querySelector('.table');
+    if (!table) return;
+
+    const tableRect = table.getBoundingClientRect();
+    const cellWidth = tableRect.width / 24;
+
+    // Create resize guide
+    const guide = document.createElement('div');
+    guide.className = 'resize-guide';
+    guide.style.left = `${event.clientX}px`;
+    document.body.appendChild(guide);
+
+    // Create overlay
+    const overlay = document.createElement('div');
+    overlay.className = 'resize-overlay';
+    document.body.appendChild(overlay);
+
+    // Calculate snap points
+    const snapPoints = Array.from({ length: 25 }, (_, i) => 
+      tableRect.left + (i * cellWidth)
+    );
+
+    // Store initial state
+    const startDate = new Date(task.dateDebutEstime);
+    const endDate = new Date(task.dateFinEstime);
+
+    this.resizeState = {
+      task: { ...task },
+      edge,
+      initialX: event.clientX,
+      initialStartHour: startDate.getHours(),
+      initialEndHour: endDate.getHours(),
+      resizeGuide: guide,
+      cellWidth,
+      snapPoints,
+      selectedCells: []
+    };
+
+    // Add event listeners
+    window.addEventListener('mousemove', this.onResizeMove);
+    window.addEventListener('mouseup', this.onResizeEnd);
+
+    // Update UI
+    document.body.style.cursor = 'ew-resize';
+    document.body.classList.add('no-select');
+  }
+
+  private onResizeMove = (event: MouseEvent): void => {
+    if (!this.resizeState.task || !this.resizeState.edge) return;
+
+    const table = document.querySelector('.table');
+    if (!table) return;
+
+    const tableRect = table.getBoundingClientRect();
+    
+    // Find nearest snap point
+    const nearestSnapPoint = this.resizeState.snapPoints.reduce((prev, curr) => 
+      Math.abs(curr - event.clientX) < Math.abs(prev - event.clientX) ? curr : prev
+    );
+
+    // Calculate hour index
+    const hourIndex = Math.max(0, Math.min(23, 
+      Math.floor((nearestSnapPoint - tableRect.left) / this.resizeState.cellWidth)
+    ));
+
+    // Update resize guide
+    if (this.resizeState.resizeGuide) {
+      this.resizeState.resizeGuide.style.left = `${nearestSnapPoint}px`;
+    }
+
+    const task = this.resizeState.task;
+    let isValidResize = true;
+    let selectedCells: number[] = [];
+
+    if (this.resizeState.edge === 'start') {
+      // Handle start edge resize
+      if (hourIndex < this.resizeState.initialEndHour) {
+        const newStartDate = new Date(task.dateDebutEstime);
+        newStartDate.setHours(hourIndex, 0, 0, 0);
+        task.dateDebutEstime = newStartDate.toISOString();
+        
+        selectedCells = Array.from(
+          { length: this.resizeState.initialEndHour - hourIndex },
+          (_, i) => hourIndex + i
+        );
+      } else {
+        isValidResize = false;
+      }
+    } else {
+      // Handle end edge resize
+      if (hourIndex > this.resizeState.initialStartHour) {
+        const newEndDate = new Date(task.dateFinEstime);
+        newEndDate.setHours(hourIndex, 0, 0, 0);
+        task.dateFinEstime = newEndDate.toISOString();
+        
+        selectedCells = Array.from(
+          { length: hourIndex - this.resizeState.initialStartHour },
+          (_, i) => this.resizeState.initialStartHour + i
+        );
+      } else {
+        isValidResize = false;
+      }
+    }
+
+    // Update selected cells
+    this.resizeState.selectedCells = selectedCells;
+
+    // Update visual feedback
+    this.updateResizeVisualFeedback(task, selectedCells, isValidResize);
+  }
+
+  private updateResizeVisualFeedback(task: Tache, selectedCells: number[], isValid: boolean): void {
+    // Remove previous selection
+    document.querySelectorAll('.cell-selected').forEach(cell => {
+      cell.classList.remove('cell-selected', 'cell-selected-invalid');
+    });
+
+    // Update task cell appearance
+    const taskCell = document.querySelector(`.task-cell[data-task-id="${task.id}"]`);
+    if (taskCell) {
+      taskCell.classList.toggle('invalid-resize', !isValid);
+      taskCell.classList.toggle('resizing', true);
+    }
+
+    // Add new selection
+    selectedCells.forEach(hourIndex => {
+      const cells = document.querySelectorAll(`td[data-hour="${hourIndex}"]`);
+      cells.forEach(cell => {
+        cell.classList.add('cell-selected');
+        if (!isValid) {
+          cell.classList.add('cell-selected-invalid');
+        }
+      });
+    });
+
+    this.cdr.detectChanges();
+  }
+
+  private onResizeEnd = (): void => {
+    if (!this.resizeState.task || !this.resizeState.edge) {
+      this.resetResizeState();
+      return;
+    }
+
+    const task = this.resizeState.task;
+    const startDate = new Date(task.dateDebutEstime);
+    const endDate = new Date(task.dateFinEstime);
+
+    // Validate minimum duration
+    if (endDate.getHours() - startDate.getHours() < 1) {
+      // Revert to initial state
+      startDate.setHours(this.resizeState.initialStartHour, 0, 0, 0);
+      endDate.setHours(this.resizeState.initialEndHour, 0, 0, 0);
+      task.dateDebutEstime = startDate.toISOString();
+      task.dateFinEstime = endDate.toISOString();
+    } else if (task.id) {
+      // Update task in backend
+      this.taskService.updateTask(task.id, task).subscribe({
+        next: (response) => {
+          const index = this.taches.findIndex(t => t.id === response.id);
+          if (index !== -1) {
+            this.taches[index] = response;
+          }
+        },
+        error: (error) => {
+          console.error('Error updating task:', error);
+          // Revert on error
+          startDate.setHours(this.resizeState.initialStartHour, 0, 0, 0);
+          endDate.setHours(this.resizeState.initialEndHour, 0, 0, 0);
+          task.dateDebutEstime = startDate.toISOString();
+          task.dateFinEstime = endDate.toISOString();
+        }
+      });
+    }
+
+    this.resetResizeState();
+  }
+
+  private resetResizeState(): void {
+    // Remove resize guide and overlay
+    if (this.resizeState.resizeGuide) {
+      this.resizeState.resizeGuide.remove();
+    }
+    const overlay = document.querySelector('.resize-overlay');
+    if (overlay) {
+      overlay.remove();
+    }
+
+    // Remove selection classes
+    document.querySelectorAll('.cell-selected, .cell-selected-invalid').forEach(cell => {
+      cell.classList.remove('cell-selected', 'cell-selected-invalid');
+    });
+
+    // Reset task cell classes
+    document.querySelectorAll('.task-cell.resizing, .task-cell.invalid-resize').forEach(cell => {
+      cell.classList.remove('resizing', 'invalid-resize');
+    });
+
+    // Reset body styles
+    document.body.style.cursor = '';
+    document.body.classList.remove('no-select');
+
+    // Reset resize state
+    this.resizeState = {
+      task: null,
+      edge: null,
+      initialX: 0,
+      initialStartHour: 0,
+      initialEndHour: 0,
+      resizeGuide: null,
+      cellWidth: 0,
+      snapPoints: [],
+      selectedCells: []
+    };
+
+    // Remove event listeners
+    window.removeEventListener('mousemove', this.onResizeMove);
+    window.removeEventListener('mouseup', this.onResizeEnd);
+
+    this.cdr.detectChanges();
+  }
+
+  getHourFromDate(date: Date): string {
+    return `${date.getHours().toString().padStart(2, '0')}:00`;
+  }
+
+  isTaskStart(task: Tache, hour: string): boolean {
+    const [startTime] = hour.split('-');
+    const cellHour = parseInt(startTime.split(':')[0]);
+    const taskStartHour = new Date(task.dateDebutEstime).getHours();
+    return cellHour === taskStartHour;
+  }
+
+  isTaskEnd(task: Tache, hour: string): boolean {
+    const [startTime] = hour.split('-');
+    const cellHour = parseInt(startTime.split(':')[0]);
+    const taskEndHour = new Date(task.dateFinEstime).getHours();
+    return cellHour === taskEndHour - 1;
+  }
+
+  confirmDeleteTask(task: Tache, event: Event): void {
+    event.stopPropagation(); // Prevent event bubbling
+    this.taskToDelete = task;
+    this.showDeleteDialog = true;
+  }
+
+  cancelDelete(): void {
+    this.showDeleteDialog = false;
+    this.taskToDelete = null;
+  }
+
+  deleteTask(): void {
+    if (!this.taskToDelete?.id) {
+      console.error('Cannot delete task: No task ID');
+      return;
+    }
+
+    this.taskService.deleteTask(this.taskToDelete.id).subscribe({
+      next: () => {
+        // Remove task from the array
+        this.taches = this.taches.filter(t => t.id !== this.taskToDelete?.id);
+        this.showDeleteDialog = false;
+        this.taskToDelete = null;
+        this.cdr.detectChanges();
+      },
+      error: (error) => {
+        console.error('Error deleting task:', error);
+        // You might want to show an error message to the user here
+      }
+    });
   }
 }

@@ -1,0 +1,142 @@
+<div class="container">
+  <div class="page-header">
+    <h2>
+      <i class="bi bi-clipboard-data me-2"></i>
+      Gestion des Ordres de Production
+    </h2>
+    <div class="header-actions">
+      <span class="header-subtitle">Gérez vos ordres</span>
+    </div>
+  </div>
+
+  <!-- Button Section -->
+  <div class="button-section mb-3">
+    <button class="btn btn-primary" (click)="openForm()" *ngIf="!isFormVisible">
+      <i class="bi bi-plus-lg"></i> Nouvel Ordre de Production
+    </button>
+  </div>
+
+  <!-- Messages d'erreur -->
+  <div class="alert alert-danger" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Modal Form -->
+  <div class="modal" [class.show]="isFormVisible" [style.display]="isFormVisible ? 'block' : 'none'" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>{{ isEditing ? 'Modifier' : 'Créer' }} un Ordre de Production</h3>
+          <span class="close" (click)="closeForm()">&times;</span>
+        </div>
+        <div class="modal-body">
+          <form (ngSubmit)="saveOrdre()" #ordreForm="ngForm">
+            <div class="form-group mb-3">
+              <label for="produit" class="form-label">Produit*</label>
+              <select class="form-select" id="produit" name="produit" [(ngModel)]="currentOrdre.produit" required>
+                <option [ngValue]="null">Sélectionner un produit</option>
+                <option *ngFor="let produit of produits" [ngValue]="produit">{{ produit.nom }}</option>
+              </select>
+            </div>
+
+            <div class="form-group mb-3">
+              <label for="responsable" class="form-label">Responsable*</label>
+              <select class="form-select" id="responsable" name="responsable" [(ngModel)]="currentOrdre.responsable" required>
+                <option [ngValue]="null">Sélectionner un responsable</option>
+                <option *ngFor="let responsable of responsables" [ngValue]="responsable">{{ responsable.nom }} {{ responsable.prenom }}</option>
+              </select>
+            </div>
+
+            <div class="form-group mb-3">
+              <label for="priorite" class="form-label">Priorité*</label>
+              <select class="form-select" id="priorite" name="priorite" [(ngModel)]="currentOrdre.priorite" required>
+                <option [ngValue]="null">Sélectionner une priorité</option>
+                <option *ngFor="let priorite of prioriteOptions" [ngValue]="priorite">{{ priorite }}</option>
+              </select>
+            </div>
+
+            <div class="form-group mb-3">
+              <label for="statut" class="form-label">Statut</label>
+              <select class="form-select" id="statut" name="statut" [(ngModel)]="currentOrdre.statut" disabled>
+                <option *ngFor="let statut of statutOptions" [ngValue]="statut">{{ statut }}</option>
+              </select>
+            </div>
+
+            <div class="form-group mb-3">
+              <label for="dateLivraisonExpectee" class="form-label">Date de livraison attendue*</label>
+              <input type="datetime-local" class="form-control" id="dateLivraisonExpectee" name="dateLivraisonExpectee" [(ngModel)]="currentOrdre.dateLivraisonExpectee" required>
+            </div>
+
+            <div class="form-group mb-3">
+              <label for="quantite" class="form-label">Quantité*</label>
+              <input type="number" class="form-control" id="quantite" name="quantite" [(ngModel)]="currentOrdre.quantite" required min="1">
+            </div>
+            <div class="form-group mb-3">
+              <label for="quantiteRelle" class="form-label">Quantité Réelle</label>
+              <input type="number" class="form-control" id="quantiteRelle" name="quantiteRelle" [(ngModel)]="currentOrdre.quantiteRelle" min="0">
+            </div>
+
+            <div class="modal-footer">
+              <button type="submit" class="btn btn-primary">{{ isEditing ? 'Mettre à jour' : 'Créer' }}</button>
+              <button type="button" class="btn btn-secondary" (click)="closeForm()">Annuler</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cards Section -->
+  <div class="orders-grid" *ngIf="!isLoading && ordres.length > 0">
+    <div class="order-card" *ngFor="let ordre of filteredOrdres">
+      <div class="order-header" [ngClass]="{
+        'priority-high': ordre.priorite === 'HAUTE',
+        'priority-medium': ordre.priorite === 'MOYENNE',
+        'priority-low': ordre.priorite === 'BASSE'
+      }">
+        <div class="order-title">
+          <h4>{{ ordre.nom }}</h4>
+          <span class="priority-badge">priorité {{ ordre.priorite }}</span>
+        </div>
+        <div class="order-actions">
+          <button class="btn btn-sm btn-light" (click)="openForm(ordre)">
+            <i class="bi bi-pencil"></i>
+          </button>
+          <button class="btn btn-sm btn-light ms-2" (click)="deleteOrdre(ordre.id)">
+            <i class="bi bi-trash"></i>
+          </button>
+        </div>
+      </div>
+      
+      <div class="order-content">
+        <div class="order-info">
+          <p><i class="bi bi-box me-2"></i>{{ ordre.produit?.nom }}</p>
+          <p><i class="bi bi-person me-2"></i>{{ ordre.responsable?.nom }} {{ ordre.responsable?.prenom }}</p>
+          <p><i class="bi bi-calendar me-2"></i>{{ ordre.dateLivraisonExpectee | date:'short' }}</p>
+          <p><i class="bi bi-123 me-2"></i>Quantité: {{ ordre.quantite }}</p>
+        </div>
+        
+        <div class="order-status">
+          <span class="status-badge" [ngClass]="{
+            'status-en-cours': ordre.statut === 'En cours',
+            'status-en-attente': ordre.statut === 'En attente',
+            'status-termine': ordre.statut === 'Terminé',
+            'status-annule': ordre.statut === 'Annulé'
+          }">{{ ordre.statut }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Message si aucun ordre -->
+  <div class="alert alert-info" *ngIf="!isLoading && ordres.length === 0">
+    Aucun ordre de production disponible.
+  </div>
+
+  <!-- Indicateur de chargement -->
+  <div class="text-center" *ngIf="isLoading">
+    <div class="spinner-border" role="status">
+      <span class="visually-hidden">Chargement...</span>
+    </div>
+  </div>
+</div>

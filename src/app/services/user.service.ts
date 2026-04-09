@@ -3,9 +3,9 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 export interface User {
-  id?: number;
-  nom:string;
-  prenom:string;
+  id: number;
+  nom: string;
+  prenom: string;
   email: string;
   password: string;  // Password should not be retrieved in responses
   role: string;

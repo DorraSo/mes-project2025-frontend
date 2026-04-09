@@ -1,0 +1,286 @@
+<div class="page-container">
+  <div class="page-header">
+    <div class="header-content">
+      <div class="header-icon-wrapper">
+        <mat-icon class="header-icon">build_circle</mat-icon>
+      </div>
+      <h2 class="header-title">{{ existingOrdre ? 'Détails de l\'Ordre de Maintenance' : 'Créer un Ordre de Maintenance' }}</h2>
+    </div>
+  </div>
+
+  <div class="page-content">
+    <!-- Loading State -->
+    <div *ngIf="isLoading" class="loading-state">
+      <mat-spinner diameter="40"></mat-spinner>
+      <span>Chargement...</span>
+    </div>
+
+    <!-- Order Details View -->
+    <div *ngIf="!isLoading && existingOrdre" class="order-details">
+      <div class="success-message">
+        <mat-icon>check_circle</mat-icon>
+        <span>Ordre de maintenance créé avec succès</span>
+      </div>
+
+      <div class="details-section">
+        <div class="section-header">
+          <div class="section-icon-wrapper">
+            <mat-icon>info</mat-icon>
+          </div>
+          <span>Informations générales</span>
+        </div>
+        <div class="details-grid">
+          <div class="detail-item">
+            <span class="detail-label">Date début estimée</span>
+            <span class="detail-value">{{ existingOrdre.dateDebutEstime | date:'dd/MM/yyyy HH:mm' }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Date fin estimée</span>
+            <span class="detail-value">{{ existingOrdre.dateFinEstime | date:'dd/MM/yyyy HH:mm' }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Statut</span>
+            <span class="detail-value status-badge" [ngClass]="existingOrdre.statut.toLowerCase()">
+              {{ existingOrdre.statut }}
+            </span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Priorité</span>
+            <span class="detail-value priority-badge" [ngClass]="existingOrdre.priorite.toLowerCase()">
+              {{ existingOrdre.priorite }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="details-section">
+        <div class="section-header">
+          <div class="section-icon-wrapper">
+            <mat-icon>assignment_ind</mat-icon>
+          </div>
+          <span>Affectation</span>
+        </div>
+        <div class="details-grid">
+          <div class="detail-item">
+            <span class="detail-label">Techniciens assignés</span>
+            <div class="detail-value">
+              <div *ngFor="let technicien of existingOrdre.techniciens" class="technician-item">
+                <mat-icon>person</mat-icon>
+                <span>{{ technicien.nom }} {{ technicien.prenom }}</span>
+              </div>
+            </div>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Commentaire</span>
+            <span class="detail-value">{{ existingOrdre.commentaire || 'Aucun commentaire' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="details-section" *ngIf="existingOrdre.panne">
+        <div class="section-header">
+          <div class="section-icon-wrapper">
+            <mat-icon>warning</mat-icon>
+          </div>
+          <span>Incident associé</span>
+        </div>
+        <div class="details-grid">
+          <div class="detail-item">
+            <span class="detail-label">Description</span>
+            <span class="detail-value">{{ existingOrdre.panne.description }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Ligne de production</span>
+            <span class="detail-value">{{ existingOrdre.panne.ligneProduction?.nom }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Machine</span>
+            <span class="detail-value">{{ existingOrdre.panne.machine?.nom }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Statut de l'incident</span>
+            <span class="detail-value status-badge" [ngClass]="existingOrdre.panne.statut?.toLowerCase()">
+              {{ existingOrdre.panne.statut }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form View -->
+    <form *ngIf="!isLoading && !existingOrdre" class="maintenance-form" #maintenanceForm="ngForm">
+      <!-- Informations générales -->
+      <div class="form-section">
+        <div class="section-header">
+          <div class="section-icon-wrapper">
+            <mat-icon>info</mat-icon>
+          </div>
+          <span>Informations générales</span>
+        </div>
+        
+        <div class="form-grid dates-grid">
+          <div class="form-field-wrapper">
+            <mat-form-field appearance="fill">
+              <mat-label>Date début estimée</mat-label>
+              <input matInput 
+                     [(ngModel)]="ordre.dateDebutEstime" 
+                     name="dateDebutEstime" 
+                     [matDatepicker]="debutPicker"
+                     [min]="minDate"
+                     required>
+              <mat-datepicker-toggle matSuffix [for]="debutPicker"></mat-datepicker-toggle>
+              <mat-datepicker #debutPicker></mat-datepicker>
+              <mat-icon matPrefix>event</mat-icon>
+            </mat-form-field>
+            <div class="time-selects">
+              <mat-form-field appearance="fill" class="time-field">
+                <mat-label>Heure</mat-label>
+                <mat-select [(ngModel)]="selectedHeureDebut" name="heureDebut" required>
+                  <mat-option *ngFor="let hour of hours" [value]="hour">{{hour}}h</mat-option>
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field appearance="fill" class="time-field">
+                <mat-label>Minute</mat-label>
+                <mat-select [(ngModel)]="selectedMinuteDebut" name="minuteDebut" required>
+                  <mat-option *ngFor="let minute of minutes" [value]="minute">{{minute}}min</mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+          </div>
+
+          <div class="form-field-wrapper">
+            <mat-form-field appearance="fill">
+              <mat-label>Date fin estimée</mat-label>
+              <input matInput 
+                     [(ngModel)]="ordre.dateFinEstime" 
+                     name="dateFinEstime" 
+                     [matDatepicker]="finPicker"
+                     [min]="ordre.dateDebutEstime"
+                     required>
+              <mat-datepicker-toggle matSuffix [for]="finPicker"></mat-datepicker-toggle>
+              <mat-datepicker #finPicker></mat-datepicker>
+              <mat-icon matPrefix>event_available</mat-icon>
+            </mat-form-field>
+            <div class="time-selects">
+              <mat-form-field appearance="fill" class="time-field">
+                <mat-label>Heure</mat-label>
+                <mat-select [(ngModel)]="selectedHeureFin" name="heureFin" required>
+                  <mat-option *ngFor="let hour of hours" [value]="hour">{{hour}}h</mat-option>
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field appearance="fill" class="time-field">
+                <mat-label>Minute</mat-label>
+                <mat-select [(ngModel)]="selectedMinuteFin" name="minuteFin" required>
+                  <mat-option *ngFor="let minute of minutes" [value]="minute">{{minute}}min</mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Affectation -->
+      <div class="form-section">
+        <div class="section-header">
+          <div class="section-icon-wrapper">
+            <mat-icon>assignment_ind</mat-icon>
+          </div>
+          <span>Affectation</span>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-column">
+            <div class="form-field-wrapper">
+              <mat-form-field appearance="fill">
+                <mat-label>Priorité</mat-label>
+                <mat-select [(ngModel)]="ordre.priorite" name="priorite" required>
+                  <mat-option value="Haute">
+                    <div class="priority-option high">
+                      <mat-icon>priority_high</mat-icon>
+                      <span>Haute</span>
+                    </div>
+                  </mat-option>
+                  <mat-option value="Moyenne">
+                    <div class="priority-option medium">
+                      <mat-icon>fiber_manual_record</mat-icon>
+                      <span>Moyenne</span>
+                    </div>
+                  </mat-option>
+                  <mat-option value="Basse">
+                    <div class="priority-option low">
+                      <mat-icon>arrow_downward</mat-icon>
+                      <span>Basse</span>
+                    </div>
+                  </mat-option>
+                </mat-select>
+                <mat-icon matPrefix>flag</mat-icon>
+                <mat-hint>Niveau d'urgence</mat-hint>
+              </mat-form-field>
+            </div>
+
+            <div class="form-field-wrapper">
+              <mat-form-field appearance="fill" class="comment-field">
+                <mat-label>Commentaire</mat-label>
+                <textarea matInput 
+                          [(ngModel)]="ordre.commentaire" 
+                          name="commentaire" 
+                          rows="3"
+                          placeholder="Ajouter un commentaire...">
+                </textarea>
+                <mat-icon matPrefix>notes</mat-icon>
+                <mat-hint>Instructions ou détails supplémentaires</mat-hint>
+              </mat-form-field>
+            </div>
+          </div>
+
+          <div class="form-column">
+            <div class="form-field-wrapper">
+              <mat-form-field appearance="fill" class="technicians-field">
+                <mat-label>Techniciens</mat-label>
+                <mat-select [(ngModel)]="ordre.techniciens" 
+                           name="techniciens" 
+                           multiple 
+                           required>
+                  <mat-option *ngFor="let user of techniciens" [value]="user">
+                    <div class="technician-option">
+                      <div class="technician-avatar">
+                        <mat-icon>person</mat-icon>
+                      </div>
+                      <span class="technician-name">{{ user.nom }} {{ user.prenom }}</span>
+                    </div>
+                  </mat-option>
+                </mat-select>
+                <mat-icon matPrefix>engineering</mat-icon>
+                <mat-hint>Sélectionnez un ou plusieurs techniciens</mat-hint>
+              </mat-form-field>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="page-actions">
+    <button mat-button class="cancel-button" (click)="onCancel()">
+      <mat-icon>cancel</mat-icon>
+      {{ existingOrdre ? 'Retour' : 'Annuler' }}
+    </button>
+    <button *ngIf="!isLoading && existingOrdre" 
+            mat-raised-button 
+            color="primary" 
+            class="edit-button"
+            (click)="onEdit()">
+      <mat-icon>edit</mat-icon>
+      Modifier
+    </button>
+    <button *ngIf="!isLoading && !existingOrdre" 
+            mat-raised-button 
+            color="primary" 
+            class="submit-button"
+            (click)="onSave()"
+            [disabled]="!maintenanceForm.form.valid">
+      <mat-icon>check_circle</mat-icon>
+      Créer
+    </button>
+  </div>
+</div> 
